@@ -1,0 +1,243 @@
+// This is your Prisma schema file
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  passwordHash    String   @map("password_hash")
+  avatar          String?
+  phone           String?
+  isEmailVerified Boolean  @default(true) @map("is_email_verified")
+  isPhoneVerified Boolean  @default(false) @map("is_phone_verified")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  transactions   Transaction[]
+  budgets        Budget[]
+  savingsGoals   SavingsGoal[]
+  debts          Debt[]
+  receivables    Receivable[]
+  subscriptions  Subscription[]
+  investments    Investment[]
+  notifications  Notification[]
+  reports        Report[]
+  refreshTokens  RefreshToken[]
+  passwordResets PasswordReset[]
+  otpCodes       OtpCode[]
+  expenses       Expense[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
+model Transaction {
+  id              String          @id @default(uuid())
+  userId          String          @map("user_id")
+  type            String          // SQLite doesn't support enums natively, use String
+  category        String
+  amount          Float
+  note            String?
+  transactionDate DateTime        @map("transaction_date")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model Budget {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  category     String
+  monthlyLimit Float    @map("monthly_limit")
+  currentUsage Float    @default(0) @map("current_usage")
+  month        Int
+  year         Int
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, month, year])
+  @@map("budgets")
+}
+
+model SavingsGoal {
+  id            String    @id @default(uuid())
+  userId        String    @map("user_id")
+  title         String
+  description   String?
+  targetAmount  Float     @map("target_amount")
+  currentAmount Float     @default(0) @map("current_amount")
+  targetDate    DateTime? @map("target_date")
+  isCompleted   Boolean   @default(false) @map("is_completed")
+  reminderFrequency String?   @default("none") @map("reminder_frequency")
+  reminderLastSent  DateTime? @map("reminder_last_sent")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("savings_goals")
+}
+
+model Debt {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  title      String
+  creditor   String?
+  amount     Float
+  paidAmount Float     @default(0) @map("paid_amount")
+  dueDate    DateTime? @map("due_date")
+  status     String    @default("unpaid") // SQLite doesn't support enums natively
+  notes      String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("debts")
+}
+
+model Receivable {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  borrowerName String    @map("borrower_name")
+  amount       Float
+  paidAmount   Float     @default(0) @map("paid_amount")
+  dueDate      DateTime? @map("due_date")
+  status       String    @default("unpaid") // SQLite doesn't support enums natively
+  notes        String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("receivables")
+}
+
+model Subscription {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  serviceName  String    @map("service_name")
+  amount       Float
+  billingCycle String    @map("billing_cycle") // SQLite doesn't support enums natively
+  renewalDate  DateTime  @map("renewal_date")
+  status       String    @default("active") // SQLite doesn't support enums natively
+  category     String?
+  logoUrl      String?   @map("logo_url")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model Investment {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  assetType    String    @map("asset_type") // SQLite doesn't support enums natively
+  assetName    String    @map("asset_name")
+  amount       Float
+  purchaseDate DateTime  @map("purchase_date")
+  currentValue Float     @map("current_value")
+  notes        String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("investments")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  title     String
+  message   String
+  type      String   @default("info")
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Report {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  reportType String   @map("report_type")
+  period     String?
+  data       String?  // SQLite doesn't have native Json type, maps as String/Text in SQLite
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  type      String   // 'email' or 'phone'
+  target    String   // the email address or phone number being verified
+  code      String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("otp_codes")
+}
+
+model Expense {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  category        String
+  amount          Float
+  note            String?
+  expenseDate     DateTime @map("expense_date")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("expenses")
+}
