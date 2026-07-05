@@ -215,7 +215,7 @@ export const generateReportPDF = async (reportData: any, user: { name: string; e
   doc.fillColor('#1565C0').fontSize(10).text('SALDO BERSIH', 405, 207);
   doc.fontSize(13).text(formatRupiah(summary.netBalance), 405, 227);
 
-  let y = 235;
+  let y = 280;
 
   // 3. Transactions Category Breakdown Table
   if (categories.length > 0) {
