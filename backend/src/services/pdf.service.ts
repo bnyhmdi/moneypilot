@@ -377,14 +377,12 @@ export const generateExpensesPDF = async (expenses: any[], user: { name: string;
   // 2. Summary Card (Only Total Expense)
   doc.font('Helvetica-Bold').fontSize(10);
   
-  doc.roundedRect(40, 195, 515, 50, 8).fill('#FFEBEE');
+  doc.roundedRect(40, 195, 515, 60, 8).fill('#FFEBEE');
   doc.fillColor('#C62828').text('TOTAL PENGELUARAN', 55, 207);
-  doc.fontSize(14).text(formatRupiah(totalExpense), 55, 223);
-
-  doc.moveDown(4);
+  doc.fontSize(14).text(formatRupiah(totalExpense), 55, 227);
 
   // 3. Table
-  const tableTop = 235;
+  const tableTop = 280;
   doc.fillColor('#2D2A26')
     .font('Helvetica-Bold')
     .fontSize(12)
