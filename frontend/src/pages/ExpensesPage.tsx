@@ -34,6 +34,7 @@ const ExpenseModal = ({ expense, onClose }: { expense?: Expense; onClose: () => 
         : api.post('/expenses', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['financial-records-combined'] });
       toast.success(expense ? 'Catatan pengeluaran diperbarui' : 'Catatan pengeluaran ditambahkan');
       onClose();
     },
@@ -149,6 +150,7 @@ export default function ExpensesPage() {
     mutationFn: (id: string) => api.delete(`/expenses/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['financial-records-combined'] });
       toast.success('Pengeluaran berhasil dihapus');
     },
   });

@@ -58,9 +58,8 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-16">
-            <Logo iconOnly size={44} />
-            <span className="text-gray-900 font-bold text-2xl tracking-tight">MoneyPilot</span>
+          <div className="flex items-center mb-16">
+            <Logo size={140} />
           </div>
 
           <h2 className="text-4xl font-bold text-gray-900 leading-tight mb-4">
@@ -95,9 +94,8 @@ export default function LoginPage() {
       >
         <div className="w-full max-w-md">
           {/* Mobile logo */}
-          <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <Logo iconOnly size={36} />
-            <span className="font-bold text-2xl text-gray-900">MoneyPilot</span>
+          <div className="flex items-center mb-8 lg:hidden justify-center">
+            <Logo size={110} />
           </div>
 
           <div className="mb-8">

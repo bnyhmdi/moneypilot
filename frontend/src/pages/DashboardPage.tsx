@@ -15,6 +15,7 @@ import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 import { formatCurrency, formatDate, abbreviateNumber, getHealthScore, getCategoryColor } from '../utils/formatters';
 import type { DashboardSummary, Transaction, SavingsGoal, Budget } from '../types';
+import { FinancialRecordsCard } from '../components/dashboard/FinancialRecordsCard';
 
 const SkeletonCard = () => (
   <div className="stat-card">
@@ -225,7 +226,7 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="lg:col-span-2 card p-5"
+          className="card p-5"
         >
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -237,13 +238,13 @@ export default function DashboardPage() {
             </Link>
           </div>
           {isLoading ? (
-            <div className="skeleton h-48 rounded-xl" />
+            <div className="skeleton h-60 rounded-xl" />
           ) : cashFlowData.length === 0 ? (
-            <div className="h-48 flex items-center justify-center text-gray-400 text-sm">
+            <div className="h-60 flex items-center justify-center text-gray-400 text-sm">
               Belum ada data transaksi
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height={200}>
+            <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={cashFlowData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
@@ -274,58 +275,52 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
+        {/* Catatan Finansial */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.32 }}
+        >
+          <FinancialRecordsCard />
+        </motion.div>
+
         {/* Financial Health Score */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="card p-5"
+          className="card p-5 flex flex-col justify-between"
         >
-          <h3 className="font-semibold text-gray-900 mb-4">Financial Health</h3>
+          <h3 className="font-semibold text-gray-900 mb-2">Financial Health</h3>
           {isLoading || !summary ? (
-            <div className="skeleton h-32 rounded-xl" />
+            <div className="skeleton h-full min-h-[220px] rounded-xl" />
           ) : (
-            <div className="flex flex-col items-center">
-              <div className="relative w-28 h-28 mb-4">
+            <div className="flex flex-col items-center justify-center flex-1 py-4">
+              <div className="relative w-36 h-36 mb-4">
                 <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" strokeWidth="10" />
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" strokeWidth="9" />
                   <circle
                     cx="60" cy="60" r="50" fill="none"
                     stroke={healthInfo?.color}
-                    strokeWidth="10"
+                    strokeWidth="9"
                     strokeLinecap="round"
                     strokeDasharray={`${(summary.healthScore / 100) * 314} 314`}
                     style={{ transition: 'stroke-dasharray 1s ease' }}
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-bold" style={{ color: healthInfo?.color }}>
+                  <span className="text-4xl font-extrabold tracking-tight" style={{ color: healthInfo?.color }}>
                     {summary.healthScore}
                   </span>
-                  <span className="text-xs text-gray-400">/ 100</span>
+                  <span className="text-[10px] uppercase font-semibold text-gray-400 mt-0.5">Skor Kesehatan</span>
                 </div>
               </div>
               <span
-                className="text-sm font-semibold px-3 py-1 rounded-full"
+                className="text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-stone-200/50 mt-1"
                 style={{ color: healthInfo?.color, background: healthInfo?.bgColor }}
               >
                 {healthInfo?.label}
               </span>
-
-              <div className="w-full mt-4 space-y-2">
-                {[
-                  { label: 'Rasio Tabungan', ok: (summary.totalIncome - summary.totalExpense) / summary.totalIncome >= 0.2 },
-                  { label: 'Ada Investasi', ok: summary.totalInvestments > 0 },
-                  { label: 'Hutang Terkendali', ok: summary.totalDebts < summary.totalIncome * 3 },
-                ].map(({ label, ok }) => (
-                  <div key={label} className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500">{label}</span>
-                    <span className={ok ? 'text-emerald-600 font-medium' : 'text-red-500 font-medium'}>
-                      {ok ? '✓ Baik' : '✗ Perlu perhatian'}
-                    </span>
-                  </div>
-                ))}
-              </div>
             </div>
           )}
         </motion.div>

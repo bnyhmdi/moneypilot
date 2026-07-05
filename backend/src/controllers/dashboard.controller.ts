@@ -122,18 +122,23 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
 
     // Calculate Financial Health Score (0-100)
     let healthScore = 50;
-    if (totalIncome > 0) {
-      const savingsRate = ((totalIncome - totalExpense) / totalIncome) * 100;
-      if (savingsRate >= 20) healthScore += 20;
-      else if (savingsRate >= 10) healthScore += 10;
-      else if (savingsRate < 0) healthScore -= 20;
-    }
     const debtTotal = Number(totalDebts._sum.amount) || 0;
     const investTotal = Number(totalInvestments._sum.currentValue) || 0;
-    if (investTotal > 0) healthScore += 15;
-    if (debtTotal === 0) healthScore += 15;
-    else if (debtTotal < totalIncome * 3) healthScore += 5;
-    healthScore = Math.max(0, Math.min(100, healthScore));
+
+    if (totalIncome === 0 && totalExpense === 0 && debtTotal === 0 && investTotal === 0) {
+      healthScore = 0;
+    } else {
+      if (totalIncome > 0) {
+        const savingsRate = ((totalIncome - totalExpense) / totalIncome) * 100;
+        if (savingsRate >= 20) healthScore += 20;
+        else if (savingsRate >= 10) healthScore += 10;
+        else if (savingsRate < 0) healthScore -= 20;
+      }
+      if (investTotal > 0) healthScore += 15;
+      if (debtTotal === 0) healthScore += 15;
+      else if (debtTotal < totalIncome * 3) healthScore += 5;
+      healthScore = Math.max(0, Math.min(100, healthScore));
+    }
 
     res.json({
       success: true,

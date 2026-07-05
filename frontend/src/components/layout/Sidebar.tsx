@@ -11,6 +11,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { Logo } from './Logo';
 
 const navItems = [
   { path: '/dashboard', label: 'Beranda', icon: LayoutDashboard },
@@ -75,7 +76,7 @@ export const Sidebar = () => {
         transition={{ type: 'spring', stiffness: 400, damping: 35 }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between p-4 border-b border-gray-100 min-h-[64px]">
           <AnimatePresence>
             {sidebarOpen && (
               <motion.div
@@ -83,28 +84,18 @@ export const Sidebar = () => {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.15 }}
+                className="flex justify-center flex-1"
               >
-                <Link to="/dashboard" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'linear-gradient(135deg, #DFBA73, #C5A059)' }}>
-                    <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-                      <path d="M6 24L12 16L18 19L26 10" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <circle cx="26" cy="10" r="2" fill="white"/>
-                      <path d="M6 28H26" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-                    </svg>
-                  </div>
-                  <span className="font-bold text-gray-900 text-base tracking-tight">MoneyPilot</span>
+                <Link to="/dashboard" className="hover:opacity-80 transition-opacity flex justify-center w-full">
+                  <Logo size={125} />
                 </Link>
               </motion.div>
             )}
           </AnimatePresence>
 
           {!sidebarOpen && (
-            <Link to="/dashboard" className="w-8 h-8 rounded-lg flex items-center justify-center mx-auto flex-shrink-0 hover:opacity-80 transition-opacity" style={{ background: 'linear-gradient(135deg, #DFBA73, #C5A059)' }}>
-              <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-                <path d="M6 24L12 16L18 19L26 10" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                <circle cx="26" cy="10" r="2" fill="white"/>
-                <path d="M6 28H26" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-              </svg>
+            <Link to="/dashboard" className="mx-auto hover:opacity-80 transition-opacity">
+              <Logo iconOnly size={32} />
             </Link>
           )}
 

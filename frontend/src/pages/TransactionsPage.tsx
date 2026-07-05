@@ -38,6 +38,7 @@ const TransactionModal = ({ transaction, onClose }: { transaction?: Transaction;
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['financial-records-combined'] });
       toast.success(transaction ? 'Transaksi diperbarui' : 'Transaksi ditambahkan');
       onClose();
     },
@@ -173,6 +174,7 @@ export default function TransactionsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['financial-records-combined'] });
       toast.success('Transaksi dihapus');
     },
   });

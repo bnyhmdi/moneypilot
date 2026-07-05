@@ -115,9 +115,8 @@ export const Navbar = () => {
       <div className="flex items-center justify-between px-3 sm:px-4 h-12 sm:h-14">
         {/* Left side */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <Link to="/dashboard" className="flex items-center gap-2 sm:gap-2.5 hover:opacity-80 transition-opacity">
-            <Logo iconOnly size={28} />
-            <span className="font-bold text-gray-900 text-sm sm:text-lg tracking-tight hidden xs:inline">MoneyPilot</span>
+          <Link to="/dashboard" className="flex items-center hover:opacity-80 transition-opacity">
+            <Logo size={95} />
           </Link>
           <span className="text-stone-300 text-base font-normal hidden sm:inline">|</span>
           <h1 className="text-xs sm:text-sm font-semibold text-stone-500 hidden sm:block truncate max-w-[120px] md:max-w-none">{title}</h1>

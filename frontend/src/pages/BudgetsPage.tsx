@@ -140,46 +140,53 @@ export default function BudgetsPage() {
   const overallPercent = totalLimit > 0 ? (totalUsage / totalLimit) * 100 : 0;
 
   return (
-    <div className="page-container space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">Anggaran Bulanan</h2>
-          <p className="text-sm text-gray-400">Kendalikan pengeluaran Anda dengan batas anggaran bulanan</p>
+    <div className="page-container relative overflow-hidden rounded-2xl border border-stone-200 min-h-[400px]">
+      {/* Overlay Under Development */}
+      <div className="absolute inset-0 z-20 backdrop-blur-[5px] bg-white/50 flex flex-col items-center justify-center text-center p-6">
+        <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center mb-4 shadow-sm">
+          <PiggyBank size={28} className="animate-pulse" style={{ color: '#C5A059' }} />
         </div>
-        
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={month}
-            onChange={(e) => setMonth(Number(e.target.value))}
-            className="input flex-1 sm:flex-none sm:w-auto text-sm"
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-              <option key={m} value={m}>
-                {new Date(2026, m - 1).toLocaleDateString('id-ID', { month: 'long' })}
-              </option>
-            ))}
-          </select>
-          <select
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="input w-24 text-sm"
-          >
-            {[2025, 2026, 2027].map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-          <button
-            onClick={() => { setEditingBudget(undefined); setShowModal(true); }}
-            className="btn btn-primary btn-sm gap-1.5"
-          >
-            <Plus size={14} /> Tambah
-          </button>
-        </div>
+        <h3 className="text-base font-bold text-gray-900 mb-1.5">Fitur Ini Dalam Tahap Pengembangan</h3>
+        <p className="text-xs text-gray-500 max-w-xs leading-relaxed">
+          Halaman ini disiapkan untuk pengembangan anggaran bulanan lanjutan. Silakan gunakan menu keuangan lainnya terlebih dahulu.
+        </p>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="space-y-6 opacity-40 pointer-events-none select-none p-2">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Anggaran Bulanan</h2>
+            <p className="text-sm text-gray-400">Kendalikan pengeluaran Anda dengan batas anggaran bulanan</p>
+          </div>
+          
+          <div className="flex flex-wrap gap-2 items-center">
+            <div className="relative flex-1 sm:flex-none sm:w-auto">
+              <input
+                type="month"
+                value={`${year}-${String(month).padStart(2, '0')}`}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [y, m] = e.target.value.split('-');
+                    setMonth(Number(m));
+                    setYear(Number(y));
+                  }
+                }}
+                className="input text-xs py-2 px-3 border border-stone-200 rounded-xl bg-white text-gray-800 font-semibold focus:ring-amber-500 focus:border-amber-500 cursor-pointer"
+                onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                title="Pilih Bulan & Tahun"
+              />
+            </div>
+            <button
+              onClick={() => { setEditingBudget(undefined); setShowModal(true); }}
+              className="btn btn-primary btn-sm gap-1.5"
+            >
+              <Plus size={14} /> Tambah
+            </button>
+          </div>
+        </div>
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="stat-card flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-gray-500 mb-1">Total Batas Anggaran</p>
@@ -299,6 +306,7 @@ export default function BudgetsPage() {
           })}
         </div>
       )}
+      </div>
 
       {/* Budget Modal */}
       <AnimatePresence>

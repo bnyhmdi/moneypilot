@@ -171,23 +171,34 @@ export default function SubscriptionsPage() {
   );
 
   return (
-    <div className="page-container space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">Tagihan Langganan</h2>
-          <p className="text-sm text-gray-400">Pantau pengeluaran berulang untuk layanan streaming, utilitas, atau software</p>
+    <div className="page-container relative overflow-hidden rounded-2xl border border-stone-200 min-h-[400px]">
+      {/* Overlay Under Development */}
+      <div className="absolute inset-0 z-20 backdrop-blur-[5px] bg-white/50 flex flex-col items-center justify-center text-center p-6">
+        <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center mb-4 shadow-sm">
+          <Repeat size={28} className="animate-pulse" style={{ color: '#C5A059' }} />
         </div>
-        <button
-          onClick={() => { setEditingSub(undefined); setShowModal(true); }}
-          className="btn btn-primary btn-sm gap-1.5 sm:self-start"
-        >
-          <Plus size={14} /> Tambah Langganan
-        </button>
+        <h3 className="text-base font-bold text-gray-900 mb-1.5">Fitur Ini Dalam Tahap Pengembangan</h3>
+        <p className="text-xs text-gray-500 max-w-xs leading-relaxed">
+          Halaman ini disiapkan untuk pengembangan tagihan langganan bulanan lanjutan. Silakan gunakan menu keuangan lainnya terlebih dahulu.
+        </p>
       </div>
 
-      {/* Summary Cost */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="space-y-6 opacity-40 pointer-events-none select-none p-2">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Tagihan Langganan</h2>
+            <p className="text-sm text-gray-400">Pantau pengeluaran berulang untuk layanan streaming, utilitas, atau software</p>
+          </div>
+          <button
+            onClick={() => { setEditingSub(undefined); setShowModal(true); }}
+            className="btn btn-primary btn-sm gap-1.5 sm:self-start"
+          >
+            <Plus size={14} /> Tambah Langganan
+          </button>
+        </div>
+          {/* Summary Cost */}
+          <div className="grid grid-cols-3 gap-3">
         <div className="stat-card flex justify-between items-center">
           <div>
             <p className="text-xs text-gray-500 mb-1">Estimasi Biaya Bulanan</p>
@@ -324,6 +335,7 @@ export default function SubscriptionsPage() {
           })}
         </div>
       )}
+      </div>
 
       {/* Subscription Modal */}
       <AnimatePresence>

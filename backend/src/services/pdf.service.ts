@@ -1,4 +1,5 @@
 import PDFDocument = require('pdfkit');
+import path = require('path');
 
 // Helper to convert PDFKit document stream to a Buffer
 const docToBuffer = (doc: PDFKit.PDFDocument): Promise<Buffer> => {
@@ -21,43 +22,19 @@ const formatPDFDate = (dateInput: any): string => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 };
 
-// Function to draw MoneyPilot golden ship helm logo vector directly in PDF
-const drawMoneyPilotLogo = (doc: any, x: number, y: number, size: number = 40) => {
-  doc.save();
-  doc.translate(x, y);
-  const scale = size / 100;
-  doc.scale(scale);
-
-  const gold = '#C5A059';
-
-  // Draw outer circle
-  doc.circle(45, 50, 25).lineWidth(2).stroke(gold);
-  // Draw inner circle
-  doc.circle(45, 50, 7).lineWidth(1.5).stroke(gold);
-  // Draw center dot
-  doc.circle(45, 50, 2.5).fill(gold);
-
-  // Draw spokes
-  const angles = [0, 45, 90, 135, 180, 225, 270, 315];
-  doc.lineWidth(2.5);
-  angles.forEach(angle => {
-    const rad = (angle * Math.PI) / 180;
-    const startR = 7;
-    const endR = 30;
-    const x1 = 45 + startR * Math.cos(rad);
-    const y1 = 50 + startR * Math.sin(rad);
-    const x2 = 45 + endR * Math.cos(rad);
-    const y2 = 50 + endR * Math.sin(rad);
-
-    doc.moveTo(x1, y1).lineTo(x2, y2).stroke(gold);
-    doc.circle(x2, y2, 2.2).fill(gold);
-  });
-
-  // Draw paper airplane
-  doc.path('M 72,45 L 87,30 L 77,38 L 72,45 Z').fill(gold);
-  doc.path('M 77,38 L 87,30 L 82,41 L 77,38 Z').fill('#B89047');
-
-  doc.restore();
+// Function to draw MoneyPilot image logo from user
+const drawMoneyPilotLogo = (doc: any, x: number, y: number, size: number = 100) => {
+  try {
+    const logoPath = path.join(__dirname, '../assets/logo-moneypilot.png');
+    doc.image(logoPath, x, y, { width: size });
+  } catch (err) {
+    // Fallback if image load fails
+    const gold = '#C5A059';
+    doc.save();
+    doc.translate(x, y);
+    doc.circle(20, 20, 15).lineWidth(2).stroke(gold);
+    doc.restore();
+  }
 };
 
 // Generate Professional Transactions PDF
@@ -70,59 +47,46 @@ export const generateTransactionsPDF = async (transactions: any[], user: { name:
   const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + Number(t.amount), 0);
   const netBalance = totalIncome - totalExpense;
 
-  // 1. Draw Professional Header
-  drawMoneyPilotLogo(doc, 40, 40, 50);
-
-  doc.fillColor('#2D2A26')
-    .font('Helvetica-Bold')
-    .fontSize(22)
-    .text('MONEYPILOT', 100, 45);
-
-  doc.fillColor('#6B6455')
-    .font('Helvetica')
-    .fontSize(10)
-    .text('ARAHKAN KEUANGAN, CAPAI TUJUAN', 100, 70)
-    .moveDown();
+  // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
+  drawMoneyPilotLogo(doc, 40, 20, 110);
 
   // Document Metadata Title
   doc.fillColor('#2D2A26')
     .font('Helvetica-Bold')
     .fontSize(16)
-    .text('LAPORAN RIWAYAT TRANSAKSI', 40, 115, { align: 'left' });
+    .text('LAPORAN RIWAYAT TRANSAKSI', 40, 150, { align: 'left' });
 
   // User details block (Top Right aligned)
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 45, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 58, { align: 'right' })
-    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 71, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
+    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 61, { align: 'right' });
 
   // Draw separator line
-  doc.moveTo(40, 140).lineTo(555, 140).lineWidth(1).stroke('#E8E5DD');
+  doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');
 
   // 2. Summary Cards (Income, Expense, Balance)
   doc.font('Helvetica-Bold').fontSize(10);
   
   // Income Card
-  doc.roundedRect(40, 160, 160, 60, 8).fill('#E8F5E9');
-  doc.fillColor('#2E7D32').text('TOTAL PEMASUKAN', 50, 172);
-  doc.fontSize(13).text(formatRupiah(totalIncome), 50, 192);
+  doc.roundedRect(40, 195, 160, 60, 8).fill('#E8F5E9');
+  doc.fillColor('#2E7D32').text('TOTAL PEMASUKAN', 50, 207);
+  doc.fontSize(13).text(formatRupiah(totalIncome), 50, 227);
 
   // Expense Card
-  doc.roundedRect(217, 160, 160, 60, 8).fill('#FFEBEE');
-  doc.fillColor('#C62828').fontSize(10).text('TOTAL PENGELUARAN', 227, 172);
-  doc.fontSize(13).text(formatRupiah(totalExpense), 227, 192);
+  doc.roundedRect(217, 195, 160, 60, 8).fill('#FFEBEE');
+  doc.fillColor('#C62828').fontSize(10).text('TOTAL PENGELUARAN', 227, 207);
+  doc.fontSize(13).text(formatRupiah(totalExpense), 227, 227);
 
   // Balance Card
-  doc.roundedRect(395, 160, 160, 60, 8).fill('#E3F2FD');
-  doc.fillColor('#1565C0').fontSize(10).text('SALDO BERSIH', 405, 172);
-  doc.fontSize(13).text(formatRupiah(netBalance), 405, 192);
-
-  doc.moveDown(5);
+  doc.roundedRect(395, 195, 160, 60, 8).fill('#E3F2FD');
+  doc.fillColor('#1565C0').fontSize(10).text('SALDO BERSIH', 405, 207);
+  doc.fontSize(13).text(formatRupiah(netBalance), 405, 227);
 
   // 3. Transactions Table
-  const tableTop = 245;
+  const tableTop = 275;
   doc.fillColor('#2D2A26')
     .font('Helvetica-Bold')
     .fontSize(12)
@@ -210,19 +174,8 @@ export const generateReportPDF = async (reportData: any, user: { name: string; e
   const savings = reportData.savingsGoals || [];
   const investments = reportData.investments || [];
 
-  // 1. Draw Professional Header
-  drawMoneyPilotLogo(doc, 40, 40, 50);
-
-  doc.fillColor('#2D2A26')
-    .font('Helvetica-Bold')
-    .fontSize(22)
-    .text('MONEYPILOT', 100, 45);
-
-  doc.fillColor('#6B6455')
-    .font('Helvetica')
-    .fontSize(10)
-    .text('ARAHKAN KEUANGAN, CAPAI TUJUAN', 100, 70)
-    .moveDown();
+  // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
+  drawMoneyPilotLogo(doc, 40, 20, 110);
 
   // Document Metadata Title
   const periodLabel = reportData.period;
@@ -231,36 +184,36 @@ export const generateReportPDF = async (reportData: any, user: { name: string; e
   doc.fillColor('#2D2A26')
     .font('Helvetica-Bold')
     .fontSize(15)
-    .text(`LAPORAN KEUANGAN ${reportTypeStr} - ${periodLabel}`, 40, 115, { align: 'left' });
+    .text(`LAPORAN KEUANGAN ${reportTypeStr} - ${periodLabel}`, 40, 150, { align: 'left' });
 
   // User details block (Top Right)
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 45, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 58, { align: 'right' })
-    .text(`Dibuat Pada: ${formatPDFDate(reportData.generatedAt || new Date())}`, 380, 71, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
+    .text(`Dibuat Pada: ${formatPDFDate(reportData.generatedAt || new Date())}`, 380, 61, { align: 'right' });
 
   // Separator
-  doc.moveTo(40, 138).lineTo(555, 138).lineWidth(1).stroke('#E8E5DD');
+  doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');
 
   // 2. Summary Box Cards
   doc.font('Helvetica-Bold').fontSize(10);
   
   // Income
-  doc.roundedRect(40, 155, 160, 60, 8).fill('#E8F5E9');
-  doc.fillColor('#2E7D32').text('TOTAL PEMASUKAN', 50, 167);
-  doc.fontSize(13).text(formatRupiah(summary.totalIncome), 50, 187);
+  doc.roundedRect(40, 195, 160, 60, 8).fill('#E8F5E9');
+  doc.fillColor('#2E7D32').text('TOTAL PEMASUKAN', 50, 207);
+  doc.fontSize(13).text(formatRupiah(summary.totalIncome), 50, 227);
 
   // Expense
-  doc.roundedRect(217, 155, 160, 60, 8).fill('#FFEBEE');
-  doc.fillColor('#C62828').fontSize(10).text('TOTAL PENGELUARAN', 227, 167);
-  doc.fontSize(13).text(formatRupiah(summary.totalExpense), 227, 187);
+  doc.roundedRect(217, 195, 160, 60, 8).fill('#FFEBEE');
+  doc.fillColor('#C62828').fontSize(10).text('TOTAL PENGELUARAN', 227, 207);
+  doc.fontSize(13).text(formatRupiah(summary.totalExpense), 227, 227);
 
   // Net Balance
-  doc.roundedRect(395, 155, 160, 60, 8).fill('#E3F2FD');
-  doc.fillColor('#1565C0').fontSize(10).text('SALDO BERSIH', 405, 167);
-  doc.fontSize(13).text(formatRupiah(summary.netBalance), 405, 187);
+  doc.roundedRect(395, 195, 160, 60, 8).fill('#E3F2FD');
+  doc.fillColor('#1565C0').fontSize(10).text('SALDO BERSIH', 405, 207);
+  doc.fontSize(13).text(formatRupiah(summary.netBalance), 405, 227);
 
   let y = 235;
 
@@ -401,43 +354,32 @@ export const generateExpensesPDF = async (expenses: any[], user: { name: string;
 
   const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
 
-  // 1. Draw Professional Header
-  drawMoneyPilotLogo(doc, 40, 40, 50);
-
-  doc.fillColor('#2D2A26')
-    .font('Helvetica-Bold')
-    .fontSize(22)
-    .text('MONEYPILOT', 100, 45);
-
-  doc.fillColor('#6B6455')
-    .font('Helvetica')
-    .fontSize(10)
-    .text('ARAHKAN KEUANGAN, CAPAI TUJUAN', 100, 70)
-    .moveDown();
+  // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
+  drawMoneyPilotLogo(doc, 40, 20, 110);
 
   // Document Metadata Title
   doc.fillColor('#2D2A26')
     .font('Helvetica-Bold')
     .fontSize(16)
-    .text('LAPORAN CATATAN PENGELUARAN', 40, 115, { align: 'left' });
+    .text('LAPORAN CATATAN PENGELUARAN', 40, 150, { align: 'left' });
 
   // User details block (Top Right aligned)
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 45, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 58, { align: 'right' })
-    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 71, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
+    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 61, { align: 'right' });
 
   // Draw separator line
-  doc.moveTo(40, 140).lineTo(555, 140).lineWidth(1).stroke('#E8E5DD');
+  doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');
 
   // 2. Summary Card (Only Total Expense)
   doc.font('Helvetica-Bold').fontSize(10);
   
-  doc.roundedRect(40, 160, 515, 50, 8).fill('#FFEBEE');
-  doc.fillColor('#C62828').text('TOTAL PENGELUARAN', 55, 172);
-  doc.fontSize(14).text(formatRupiah(totalExpense), 55, 188);
+  doc.roundedRect(40, 195, 515, 50, 8).fill('#FFEBEE');
+  doc.fillColor('#C62828').text('TOTAL PENGELUARAN', 55, 207);
+  doc.fontSize(14).text(formatRupiah(totalExpense), 55, 223);
 
   doc.moveDown(4);
 
