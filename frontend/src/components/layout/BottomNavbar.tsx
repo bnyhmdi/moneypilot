@@ -45,7 +45,7 @@ export const BottomNavbar = () => {
     { path: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
     { path: '/savings', label: 'Tabungan', icon: Target },
     { path: '/expenses', label: 'Pengeluaran', icon: TrendingDown },
-    { path: '/ai-insight', label: 'AI', icon: Sparkles },
+    { path: '/news', label: 'Berita', icon: Newspaper },
   ];
 
   // Secondary Menu Items (opened via "Lainnya")
@@ -59,7 +59,7 @@ export const BottomNavbar = () => {
     { path: '/reports', label: 'Laporan', icon: FileText },
     { path: '/settings', label: 'Pengaturan', icon: Settings },
     { path: '/help', label: 'Bantuan', icon: HelpCircle },
-    { path: '/news', label: 'Berita', icon: Newspaper },
+    { path: '/ai-insight', label: 'AI', icon: Sparkles },
   ];
 
   // Check if current route is in secondary items to highlight the "Lainnya" tab
