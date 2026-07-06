@@ -26,6 +26,7 @@ import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import ExpensesPage from './pages/ExpensesPage';
 import HelpPage from './pages/HelpPage';
+import NewsPage from './pages/NewsPage';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuthStore();
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="expenses" element={<ExpensesPage />} />
             <Route path="help" element={<HelpPage />} />
+            <Route path="news" element={<NewsPage />} />
           </Route>
 
           {/* Fallback */}

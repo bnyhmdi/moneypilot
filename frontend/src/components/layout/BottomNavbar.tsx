@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ArrowLeftRight, PiggyBank, Target,
   CreditCard, TrendingUp, Repeat, Calendar,
   BarChart3, Sparkles, FileText, Settings,
-  LogOut, Menu, X, Calculator, TrendingDown, HelpCircle
+  LogOut, Menu, X, Calculator, TrendingDown, HelpCircle, Newspaper
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useMutation } from '@tanstack/react-query';
@@ -59,6 +59,7 @@ export const BottomNavbar = () => {
     { path: '/reports', label: 'Laporan', icon: FileText },
     { path: '/settings', label: 'Pengaturan', icon: Settings },
     { path: '/help', label: 'Bantuan', icon: HelpCircle },
+    { path: '/news', label: 'Berita', icon: Newspaper },
   ];
 
   // Check if current route is in secondary items to highlight the "Lainnya" tab
