@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit2, Trash2, CreditCard, ArrowUpRight, ArrowDownRight, Calendar, CheckCircle2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate, getStatusLabel, getStatusVariant } from '../utils/formatters';
+import { formatCurrency, formatDate, getStatusLabel, getStatusVariant, getLocalDateString } from '../utils/formatters';
 import type { Debt, Receivable, DebtStatus, ReceivableStatus } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -17,7 +17,7 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
       creditor: debt?.creditor || '',
       amount: debt?.amount || '',
       paidAmount: debt?.paidAmount || 0,
-      dueDate: debt?.dueDate ? new Date(debt.dueDate).toISOString().split('T')[0] : '',
+      dueDate: getLocalDateString(debt?.dueDate),
       status: debt?.status || 'unpaid',
       notes: debt?.notes || '',
     },
@@ -98,6 +98,7 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
               <input
                 {...register('dueDate')}
                 type="date"
+                style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
                 className="input"
               />
             </div>
@@ -135,7 +136,7 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
       borrowerName: receivable?.borrowerName || '',
       amount: receivable?.amount || '',
       paidAmount: receivable?.paidAmount || 0,
-      dueDate: receivable?.dueDate ? new Date(receivable.dueDate).toISOString().split('T')[0] : '',
+      dueDate: getLocalDateString(receivable?.dueDate),
       status: receivable?.status || 'unpaid',
       notes: receivable?.notes || '',
     },
@@ -206,6 +207,7 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
               <input
                 {...register('dueDate')}
                 type="date"
+                style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
                 className="input"
               />
             </div>

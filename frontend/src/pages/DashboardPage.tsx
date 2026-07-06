@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, useRef, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
   BarChart3, CreditCard, Users, Activity,
-  ArrowUpRight, ArrowDownRight, Sparkles, ChevronRight
+  ArrowUpRight, ArrowDownRight, Sparkles, ChevronRight,
+  Bell
 } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -13,7 +14,8 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
-import { formatCurrency, formatDate, abbreviateNumber, getHealthScore, getCategoryColor } from '../utils/formatters';
+import { formatCurrency, formatDate, abbreviateNumber, getHealthScore, getCategoryColor, formatRelativeTime } from '../utils/formatters';
+import type { Notification } from '../types';
 import type { DashboardSummary, Transaction, SavingsGoal, Budget } from '../types';
 import { FinancialRecordsCard } from '../components/dashboard/FinancialRecordsCard';
 
@@ -77,6 +79,39 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
 
+  // Notifications State & Logic
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotificationOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const { data: notifData } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () => {
+      const res = await api.get('/notifications');
+      return res.data.data as { notifications: Notification[]; unreadCount: number };
+    },
+    refetchInterval: 30000,
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => api.post('/notifications/mark-all-read'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const unreadCount = notifData?.unreadCount || 0;
+
   const { data, isLoading } = useQuery({
     queryKey: ['dashboard'],
     queryFn: async () => {
@@ -93,15 +128,7 @@ export default function DashboardPage() {
     },
   });
 
-  const { data: aiData } = useQuery({
-    queryKey: ['ai-snippet'],
-    queryFn: async () => {
-      const res = await api.post('/ai/insights', { prompt: 'Berikan 2 insight singkat tentang kondisi keuangan saya saat ini.' });
-      return res.data.data as { insight: string; isDemo: boolean };
-    },
-    staleTime: 1000 * 60 * 60, // 1 hour cache
-    retry: false,
-  });
+
 
   const summary = data?.summary;
   const healthInfo = summary ? getHealthScore(summary.healthScore) : null;
@@ -184,18 +211,101 @@ export default function DashboardPage() {
               }}
             >
               {/* Header Info */}
-              <div className="flex flex-col items-center w-full">
-                {/* Avatar */}
-                {user?.avatar ? (
-                  <img src={user.avatar} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gold/30 shadow-md mb-3" />
-                ) : (
-                  <div className="w-20 h-20 rounded-full bg-gold flex items-center justify-center text-2xl font-bold text-gray-900 border-2 border-gold/30 shadow-md mb-3" style={{ background: 'linear-gradient(135deg, #DFBA73, #C5A059)' }}>
-                    {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                )}
+              <div className="flex flex-col items-center w-full relative" ref={notifRef}>
+                {/* Avatar with Bell Badge */}
+                <div className="relative mb-3">
+                  {user?.avatar ? (
+                    <img src={user.avatar} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gold/30 shadow-md" />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-gold flex items-center justify-center text-2xl font-bold text-gray-900 border-2 border-gold/30 shadow-md" style={{ background: 'linear-gradient(135deg, #DFBA73, #C5A059)' }}>
+                      {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                    </div>
+                  )}
+
+                  {/* Circular Notification Bell Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent opening profile zoom modal
+                      setNotificationOpen(!notificationOpen);
+                    }}
+                    className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-white border border-[#DFBA73] shadow-md flex items-center justify-center text-gray-600 hover:text-gold transition-colors z-20"
+                  >
+                    <Bell size={12} />
+                    {unreadCount > 0 && (
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] rounded-full flex items-center justify-center font-bold leading-none"
+                      >
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                      </motion.span>
+                    )}
+                  </button>
+                </div>
                 
                 {/* Username */}
-                <h3 className="font-bold text-gray-900 text-base tracking-tight mb-0.5 truncate w-full">{user?.name || 'Pengguna'}</h3>
+                <h3 className="font-bold text-gray-900 text-base tracking-tight mb-3 truncate w-full">{user?.name || 'Pengguna'}</h3>
+
+                {/* Notifications Dropdown Panel */}
+                <AnimatePresence>
+                  {notificationOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      onClick={(e) => e.stopPropagation()} // Prevent opening profile zoom
+                      className="absolute left-0 right-0 top-full mt-2 card overflow-hidden z-50 text-left bg-white border border-gray-100 shadow-xl"
+                      style={{ 
+                        boxShadow: '0 12px 32px rgba(197, 160, 89, 0.15)',
+                        borderRadius: '16px'
+                      }}
+                    >
+                      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-gray-100 bg-stone-50">
+                        <span className="font-bold text-xs text-gray-900">Notifikasi</span>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              markAllReadMutation.mutate();
+                            }}
+                            className="text-[10px] text-blue-600 hover:text-blue-700 font-bold"
+                          >
+                            Baca Semua
+                          </button>
+                        )}
+                      </div>
+                      <div className="max-h-60 overflow-y-auto">
+                        {!notifData?.notifications?.length ? (
+                          <div className="py-8 text-center text-gray-400 text-xs">
+                            <Bell size={16} className="mx-auto mb-1.5 opacity-40" />
+                            Belum ada notifikasi
+                          </div>
+                        ) : (
+                          notifData.notifications.slice(0, 5).map((notif) => (
+                            <div
+                              key={notif.id}
+                              className={`px-3.5 py-2.5 border-b border-gray-50 hover:bg-gray-50 transition-colors ${!notif.isRead ? 'bg-blue-50/20' : ''}`}
+                            >
+                              <div className="flex gap-2">
+                                {!notif.isRead && (
+                                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                                )}
+                                <div className={!notif.isRead ? '' : 'pl-3.5'}>
+                                  <p className="text-xs font-bold text-gray-900 leading-tight">{notif.title}</p>
+                                  <p className="text-[10px] text-gray-500 mt-0.5 leading-normal line-clamp-2">{notif.message}</p>
+                                  <p className="text-[9px] text-gray-400 mt-1">{formatRelativeTime(notif.createdAt)}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Inset Balance Well (Professional structured look) */}
@@ -333,7 +443,7 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="lg:col-span-2 card"
+          className="lg:col-span-3 card"
         >
           <div className="flex items-center justify-between p-5 border-b border-gray-100">
             <h3 className="font-semibold text-gray-900">Transaksi Terbaru</h3>
@@ -347,8 +457,8 @@ export default function DashboardPage() {
                 <div key={i} className="flex items-center gap-3 p-4 border-b border-gray-50">
                   <div className="skeleton w-9 h-9 rounded-xl" />
                   <div className="flex-1">
-                    <div className="skeleton h-3.5 w-24 mb-1.5" />
-                    <div className="skeleton h-3 w-16" />
+                     <div className="skeleton h-3.5 w-24 mb-1.5" />
+                     <div className="skeleton h-3 w-16" />
                   </div>
                   <div className="skeleton h-4 w-20" />
                 </div>
@@ -377,44 +487,6 @@ export default function DashboardPage() {
               ))
             )}
           </div>
-        </motion.div>
-
-        {/* AI Insight snippet */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 }}
-          className="card p-5 flex flex-col"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center">
-              <Sparkles size={14} className="text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900 text-sm">AI Insight</h3>
-          </div>
-
-          <div className="flex-1">
-            {!aiData ? (
-              <>
-                <div className="skeleton h-3 w-full mb-1.5" />
-                <div className="skeleton h-3 w-5/6 mb-1.5" />
-                <div className="skeleton h-3 w-4/6 mb-1.5" />
-                <div className="skeleton h-3 w-3/4" />
-              </>
-            ) : (
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {aiData.insight.substring(0, 200)}
-                {aiData.insight.length > 200 ? '...' : ''}
-              </p>
-            )}
-          </div>
-
-          <Link
-            to="/ai-insight"
-            className="btn btn-secondary btn-sm mt-4 w-full"
-          >
-            Lihat Analisis Lengkap
-          </Link>
         </motion.div>
       </div>
 

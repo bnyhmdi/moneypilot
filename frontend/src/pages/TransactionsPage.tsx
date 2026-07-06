@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Filter, Edit2, Trash2, ChevronUp, ChevronDown, Download } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate, getCategoryColor, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../utils/formatters';
+import { formatCurrency, formatDate, getCategoryColor, INCOME_CATEGORIES, EXPENSE_CATEGORIES, getLocalDateString } from '../utils/formatters';
 import type { Transaction, TransactionType, PaginationMeta } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -23,9 +23,7 @@ const TransactionModal = ({ transaction, onClose }: { transaction?: Transaction;
       type: transaction?.type || 'expense',
       category: transaction?.category || '',
       note: transaction?.note || '',
-      transactionDate: transaction?.transactionDate
-        ? new Date(transaction.transactionDate).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
+      transactionDate: getLocalDateString(transaction?.transactionDate),
     },
   });
 
@@ -126,7 +124,7 @@ const TransactionModal = ({ transaction, onClose }: { transaction?: Transaction;
 
           <div>
             <label className="label">Tanggal</label>
-            <input {...register('transactionDate', { required: true })} type="date" className="input" />
+            <input {...register('transactionDate', { required: true })} type="date" className="input" style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }} />
           </div>
 
           <div>
@@ -195,11 +193,12 @@ export default function TransactionsPage() {
         responseType: 'blob',
       });
 
+      const timeStamp = new Date().toTimeString().split(' ')[0].replace(/:/g, '');
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `transaksi-${new Date().toISOString().split('T')[0]}.pdf`;
+      a.download = `MoneyPilot-Transaksi-${getLocalDateString()}-${timeStamp}.pdf`;
       a.click();
       
       toast.success('Transaksi berhasil diekspor ke PDF', { id: 'pdf-download' });
@@ -220,11 +219,12 @@ export default function TransactionsPage() {
         responseType: 'blob',
       });
 
+      const timeStamp = new Date().toTimeString().split(' ')[0].replace(/:/g, '');
       const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `transaksi-${new Date().toISOString().split('T')[0]}.xlsx`;
+      a.download = `MoneyPilot-Transaksi-${getLocalDateString()}-${timeStamp}.xlsx`;
       a.click();
       
       toast.success('Transaksi berhasil diekspor ke Excel', { id: 'excel-download' });

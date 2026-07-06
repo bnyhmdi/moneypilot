@@ -1087,18 +1087,6 @@ export const getAIInsights = async (req: AuthRequest, res: Response, next: NextF
       default:             insight = analyzeGeneral(data);
     }
 
-    // Save notification (non-critical)
-    try {
-      await prisma.notification.create({
-        data: {
-          userId,
-          title: 'AI Insight tersedia',
-          message: insight.replace(/[*#_`\n]/g, ' ').substring(0, 150) + '...',
-          type: 'ai_insight',
-        },
-      });
-    } catch (_) {}
-
     res.json({ success: true, data: { insight, isDemo: false } });
   } catch (err) {
     next(err);

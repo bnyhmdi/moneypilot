@@ -1,5 +1,4 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { Navbar } from './Navbar';
 import { BottomNavbar } from './BottomNavbar';
 import { motion } from 'framer-motion';
 
@@ -10,9 +9,6 @@ export const AppLayout = () => {
     <div className="flex h-screen bg-bg-secondary overflow-hidden">
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Navbar */}
-        <Navbar />
-
         {/* Page content */}
         <main className="flex-1 overflow-y-auto main-content" style={{ paddingBottom: '7rem' }}>
           <motion.div

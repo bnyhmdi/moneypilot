@@ -25,6 +25,7 @@ import AIInsightPage from './pages/AIInsightPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import ExpensesPage from './pages/ExpensesPage';
+import HelpPage from './pages/HelpPage';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuthStore();
@@ -88,6 +89,7 @@ export default function App() {
             <Route path="reports" element={<ReportsPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="expenses" element={<ExpensesPage />} />
+            <Route path="help" element={<HelpPage />} />
           </Route>
 
           {/* Fallback */}

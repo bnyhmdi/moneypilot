@@ -18,11 +18,12 @@ const ReportDetailsModal = ({ report, onClose }: { report: any; onClose: () => v
         responseType: 'blob',
       });
 
+      const timeStamp = new Date().toTimeString().split(' ')[0].replace(/:/g, '');
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MoneyPilot-Laporan-${report.period}.pdf`;
+      a.download = `MoneyPilot-Laporan-${report.period}-${timeStamp}.pdf`;
       a.click();
       toast.success('Laporan PDF berhasil diunduh', { id: 'pdf-download' });
     } catch (err) {

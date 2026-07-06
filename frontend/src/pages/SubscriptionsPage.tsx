@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit2, Trash2, Repeat, Calendar, CheckCircle2, AlertTriangle, Play, Pause } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate, getBillingCycleLabel, getMonthlyAmount, getStatusVariant, BILLING_CYCLES } from '../utils/formatters';
+import { formatCurrency, formatDate, getBillingCycleLabel, getMonthlyAmount, getStatusVariant, BILLING_CYCLES, getLocalDateString } from '../utils/formatters';
 import type { Subscription, BillingCycle, SubscriptionStatus } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -16,9 +16,7 @@ const SubModal = ({ sub, onClose }: { sub?: Subscription; onClose: () => void })
       serviceName: sub?.serviceName || '',
       amount: sub?.amount || '',
       billingCycle: sub?.billingCycle || 'monthly',
-      renewalDate: sub?.renewalDate
-        ? new Date(sub.renewalDate).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
+      renewalDate: getLocalDateString(sub?.renewalDate),
       status: sub?.status || 'active',
       category: sub?.category || 'Hiburan',
     },
@@ -88,6 +86,7 @@ const SubModal = ({ sub, onClose }: { sub?: Subscription; onClose: () => void })
               <input
                 {...register('renewalDate', { required: true })}
                 type="date"
+                style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
                 className="input"
               />
             </div>

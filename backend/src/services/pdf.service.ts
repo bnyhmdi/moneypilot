@@ -22,6 +22,34 @@ const formatPDFDate = (dateInput: any): string => {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 };
 
+// Helper to format date with time (WIB timezone GMT+7)
+const formatPDFDateWithTime = (dateInput: any): string => {
+  const d = new Date(dateInput);
+  
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  };
+  
+  const formatter = new Intl.DateTimeFormat('id-ID', options);
+  const parts = formatter.formatToParts(d);
+  
+  const day = parts.find(p => p.type === 'day')?.value || '';
+  const month = parts.find(p => p.type === 'month')?.value || '';
+  const year = parts.find(p => p.type === 'year')?.value || '';
+  const hour = parts.find(p => p.type === 'hour')?.value || '';
+  const minute = parts.find(p => p.type === 'minute')?.value || '';
+  const second = parts.find(p => p.type === 'second')?.value || '';
+  
+  return `${day}/${month}/${year} pukul ${hour}:${minute}:${second} WIB`;
+};
+
 // Function to draw MoneyPilot image logo from user
 const drawMoneyPilotLogo = (doc: any, x: number, y: number, size: number = 100) => {
   try {
@@ -48,7 +76,7 @@ export const generateTransactionsPDF = async (transactions: any[], user: { name:
   const netBalance = totalIncome - totalExpense;
 
   // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
-  drawMoneyPilotLogo(doc, 40, 20, 110);
+  drawMoneyPilotLogo(doc, 40, 20, 130);
 
   // Document Metadata Title
   doc.fillColor('#2D2A26')
@@ -60,9 +88,9 @@ export const generateTransactionsPDF = async (transactions: any[], user: { name:
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
-    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 61, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 300, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 300, 48, { align: 'right' })
+    .text(`Tanggal Cetak: ${formatPDFDateWithTime(new Date())}`, 300, 61, { align: 'right' });
 
   // Draw separator line
   doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');
@@ -175,7 +203,7 @@ export const generateReportPDF = async (reportData: any, user: { name: string; e
   const investments = reportData.investments || [];
 
   // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
-  drawMoneyPilotLogo(doc, 40, 20, 110);
+  drawMoneyPilotLogo(doc, 40, 20, 130);
 
   // Document Metadata Title
   const periodLabel = reportData.period;
@@ -190,9 +218,9 @@ export const generateReportPDF = async (reportData: any, user: { name: string; e
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
-    .text(`Dibuat Pada: ${formatPDFDate(reportData.generatedAt || new Date())}`, 380, 61, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 300, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 300, 48, { align: 'right' })
+    .text(`Dibuat Pada: ${formatPDFDateWithTime(reportData.generatedAt || new Date())}`, 300, 61, { align: 'right' });
 
   // Separator
   doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');
@@ -355,7 +383,7 @@ export const generateExpensesPDF = async (expenses: any[], user: { name: string;
   const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
 
   // 1. Draw Professional Header (Menggunakan logo lengkap dengan teks & tagline bawaan asli)
-  drawMoneyPilotLogo(doc, 40, 20, 110);
+  drawMoneyPilotLogo(doc, 40, 20, 130);
 
   // Document Metadata Title
   doc.fillColor('#2D2A26')
@@ -367,9 +395,9 @@ export const generateExpensesPDF = async (expenses: any[], user: { name: string;
   doc.fillColor('#6B6455')
     .font('Helvetica')
     .fontSize(9)
-    .text(`Pengguna: ${user.name}`, 380, 35, { align: 'right' })
-    .text(`Email: ${user.email}`, 380, 48, { align: 'right' })
-    .text(`Tanggal Cetak: ${formatPDFDate(new Date())}`, 380, 61, { align: 'right' });
+    .text(`Pengguna: ${user.name}`, 300, 35, { align: 'right' })
+    .text(`Email: ${user.email}`, 300, 48, { align: 'right' })
+    .text(`Tanggal Cetak: ${formatPDFDateWithTime(new Date())}`, 300, 61, { align: 'right' });
 
   // Draw separator line
   doc.moveTo(40, 175).lineTo(555, 175).lineWidth(1).stroke('#E8E5DD');

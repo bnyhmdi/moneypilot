@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Filter, Edit2, Trash2, Download } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate, getCategoryColor, EXPENSE_CATEGORIES } from '../utils/formatters';
+import { formatCurrency, formatDate, getCategoryColor, EXPENSE_CATEGORIES, getLocalDateString } from '../utils/formatters';
 import type { Expense, PaginationMeta } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -21,9 +21,7 @@ const ExpenseModal = ({ expense, onClose }: { expense?: Expense; onClose: () => 
     defaultValues: {
       category: expense?.category || '',
       note: expense?.note || '',
-      expenseDate: expense?.expenseDate
-        ? new Date(expense.expenseDate).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
+      expenseDate: getLocalDateString(expense?.expenseDate),
     },
   });
 
@@ -103,7 +101,7 @@ const ExpenseModal = ({ expense, onClose }: { expense?: Expense; onClose: () => 
 
           <div>
             <label className="label">Tanggal</label>
-            <input {...register('expenseDate', { required: true })} type="date" className="input" />
+            <input {...register('expenseDate', { required: true })} type="date" className="input" style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }} />
           </div>
 
           <div>
@@ -172,11 +170,12 @@ export default function ExpensesPage() {
         responseType: 'blob',
       });
 
+      const timeStamp = new Date().toTimeString().split(' ')[0].replace(/:/g, '');
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `catatan-pengeluaran-${new Date().toISOString().split('T')[0]}.pdf`;
+      a.download = `MoneyPilot-Pengeluaran-${getLocalDateString()}-${timeStamp}.pdf`;
       a.click();
       
       toast.success('Laporan pengeluaran PDF berhasil diunduh', { id: 'pdf-download' });
@@ -198,11 +197,12 @@ export default function ExpensesPage() {
         responseType: 'blob',
       });
 
+      const timeStamp = new Date().toTimeString().split(' ')[0].replace(/:/g, '');
       const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `catatan-pengeluaran-${new Date().toISOString().split('T')[0]}.xlsx`;
+      a.download = `MoneyPilot-Pengeluaran-${getLocalDateString()}-${timeStamp}.xlsx`;
       a.click();
       
       toast.success('Laporan pengeluaran Excel berhasil diunduh', { id: 'excel-download' });

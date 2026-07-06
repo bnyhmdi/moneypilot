@@ -32,7 +32,7 @@ export default function AnalyticsPage() {
           <p className="text-sm text-gray-400">Analisis pengeluaran, pemasukan, pertumbuhan investasi, dan efektivitas anggaran Anda</p>
         </div>
 
-        <div className="flex gap-2 items-center relative min-w-[160px]">
+        <div className="flex gap-2 items-center relative min-w-[160px] w-full sm:w-auto">
           <input
             type="month"
             value={`${year}-${String(month).padStart(2, '0')}`}
@@ -43,6 +43,7 @@ export default function AnalyticsPage() {
                 setYear(Number(y));
               }
             }}
+            style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
             className="input text-xs py-2 px-3 border border-stone-200 rounded-xl bg-white text-gray-800 font-semibold focus:ring-amber-500 focus:border-amber-500 cursor-pointer"
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
             title="Pilih Bulan & Tahun"

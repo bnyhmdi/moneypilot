@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit2, Trash2, TrendingUp, TrendingDown, DollarSign, Calendar, FileText } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate, getAssetTypeLabel, ASSET_TYPES } from '../utils/formatters';
+import { formatCurrency, formatDate, getAssetTypeLabel, ASSET_TYPES, getLocalDateString } from '../utils/formatters';
 import type { Investment, AssetType } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -16,9 +16,7 @@ const InvestmentModal = ({ investment, onClose }: { investment?: Investment; onC
       assetType: investment?.assetType || 'saham',
       assetName: investment?.assetName || '',
       amount: investment?.amount || '',
-      purchaseDate: investment?.purchaseDate
-        ? new Date(investment.purchaseDate).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
+      purchaseDate: getLocalDateString(investment?.purchaseDate),
       currentValue: investment?.currentValue || '',
       notes: investment?.notes || '',
     },
@@ -99,6 +97,7 @@ const InvestmentModal = ({ investment, onClose }: { investment?: Investment; onC
               <input
                 {...register('purchaseDate', { required: true })}
                 type="date"
+                style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
                 className="input"
               />
             </div>

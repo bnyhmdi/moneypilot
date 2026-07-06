@@ -25,6 +25,15 @@ export const formatDate = (date: string | Date, format: 'short' | 'long' | 'medi
   return d.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: '2-digit' });
 };
 
+// Get local date string in YYYY-MM-DD format based on user's timezone
+export const getLocalDateString = (dateInput?: string | Date): string => {
+  const d = dateInput ? new Date(dateInput) : new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 // Format relative time
 export const formatRelativeTime = (date: string | Date): string => {
   const now = new Date();

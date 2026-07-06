@@ -429,7 +429,7 @@ export const FinancialRecordsCard = () => {
       {isLoading ? (
         <div className="skeleton h-64 w-full rounded-xl" />
       ) : (
-        <div className="flex flex-col items-center flex-1 overflow-visible">
+        <div className="flex flex-col flex-1 w-full overflow-visible">
           {/* Kalender Bulan Native (Bebas Tumpang Tindih Ikon) */}
           <div className="w-full mb-5 relative">
             <input
@@ -443,6 +443,7 @@ export const FinancialRecordsCard = () => {
                   setClickedCategory(null);
                 }
               }}
+              style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
               className="input w-full text-xs py-2 px-3 border border-stone-200 rounded-xl bg-white text-gray-800 font-semibold focus:ring-amber-500 focus:border-amber-500 cursor-pointer"
               onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
               title="Pilih Bulan & Tahun"
@@ -450,37 +451,39 @@ export const FinancialRecordsCard = () => {
           </div>
 
           {/* Lingkaran Progress Menengah (w-40 h-40) dengan Ikon Timbul */}
-          <div className="relative w-40 h-40 mb-6 mt-4 overflow-visible">
-            {/* Ikon-ikon Timbul */}
-            {slideContent.icons}
+          <div className="flex justify-center w-full mb-6 mt-4">
+            <div className="relative w-40 h-40 overflow-visible">
+              {/* Ikon-ikon Timbul */}
+              {slideContent.icons}
 
-            {/* Lingkaran SVG */}
-            <div className="w-full h-full p-0.5">
-              {slideContent.circleContent}
-            </div>
+              {/* Lingkaran SVG */}
+              <div className="w-full h-full p-0.5">
+                {slideContent.circleContent}
+              </div>
 
-            {/* Area Teks Tengah Lingkaran (Selalu Pemasukan/Pengeluaran Total) */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
-              <span className="text-[9px] font-extrabold text-stone-400 uppercase tracking-wider mb-0.5">
-                {slideContent.title}
-              </span>
-              
-              <span 
-                className="text-[13px] font-extrabold mb-2 truncate max-w-[110px]"
-                style={{ color: slideContent.color }}
-              >
-                {hideAmount ? 'Rp ••••••' : formatCurrency(slideContent.amount)}
-              </span>
+              {/* Area Teks Tengah Lingkaran (Selalu Pemasukan/Pengeluaran Total) */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
+                <span className="text-[9px] font-extrabold text-stone-400 uppercase tracking-wider mb-0.5">
+                  {slideContent.title}
+                </span>
+                
+                <span 
+                  className="text-[13px] font-extrabold mb-2 truncate max-w-[110px]"
+                  style={{ color: slideContent.color }}
+                >
+                  {hideAmount ? 'Rp ••••••' : formatCurrency(slideContent.amount)}
+                </span>
 
-              {/* Tombol Hide/Show Saldo */}
-              <button
-                type="button"
-                onClick={() => setHideAmount(!hideAmount)}
-                className="w-6 h-6 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-500 hover:bg-stone-200 transition-colors shadow-sm"
-                title={hideAmount ? 'Lihat Saldo' : 'Sembunyikan Saldo'}
-              >
-                {hideAmount ? <Eye size={10} /> : <EyeOff size={10} />}
-              </button>
+                {/* Tombol Hide/Show Saldo */}
+                <button
+                  type="button"
+                  onClick={() => setHideAmount(!hideAmount)}
+                  className="w-6 h-6 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-500 hover:bg-stone-200 transition-colors shadow-sm"
+                  title={hideAmount ? 'Lihat Saldo' : 'Sembunyikan Saldo'}
+                >
+                  {hideAmount ? <Eye size={10} /> : <EyeOff size={10} />}
+                </button>
+              </div>
             </div>
           </div>
 

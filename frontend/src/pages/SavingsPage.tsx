@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit2, Trash2, Target, Award, Calendar, AlertCircle, Percent } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import api from '../api/axios';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { formatCurrency, formatDate, getLocalDateString } from '../utils/formatters';
 import type { SavingsGoal } from '../types';
 import toast from 'react-hot-toast';
 import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
@@ -26,9 +26,7 @@ const GoalModal = ({ goal, onClose }: { goal?: SavingsGoal; onClose: () => void 
       description: goal?.description || '',
       targetAmount: goal?.targetAmount || '',
       currentAmount: goal?.currentAmount || 0,
-      targetDate: goal?.targetDate
-        ? new Date(goal.targetDate).toISOString().split('T')[0]
-        : '',
+      targetDate: getLocalDateString(goal?.targetDate),
       reminderFrequency: goal?.reminderFrequency || 'none',
     },
   });
@@ -134,6 +132,7 @@ const GoalModal = ({ goal, onClose }: { goal?: SavingsGoal; onClose: () => void 
             <input
               {...register('targetDate')}
               type="date"
+              style={{ maxWidth: '100%', boxSizing: 'border-box', minWidth: '0' }}
               className="input"
             />
           </div>
