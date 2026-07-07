@@ -16,14 +16,11 @@ import { Logo } from './Logo';
 const navItems = [
   { path: '/dashboard', label: 'Beranda', icon: LayoutDashboard },
   { path: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
-  { path: '/budgets', label: 'Anggaran', icon: PiggyBank },
   { path: '/savings', label: 'Target Tabungan', icon: Target },
   { path: '/debts', label: 'Hutang & Piutang', icon: CreditCard },
   { path: '/investments', label: 'Investasi', icon: TrendingUp },
-  { path: '/subscriptions', label: 'Langganan', icon: Repeat },
   { path: '/calendar', label: 'Kalender', icon: Calendar },
   { path: '/analytics', label: 'Analisis', icon: BarChart3 },
-  { path: '/ai-insight', label: 'AI Insight', icon: Sparkles },
   { path: '/reports', label: 'Laporan', icon: FileText },
 ];
 
@@ -40,17 +37,6 @@ export const Sidebar = () => {
       toast.success('Berhasil logout');
     },
   });
-
-  const { data: notifData } = useQuery({
-    queryKey: ['notifications-count'],
-    queryFn: async () => {
-      const res = await api.get('/notifications');
-      return res.data.data;
-    },
-    refetchInterval: 30000,
-  });
-
-  const unreadCount = notifData?.unreadCount || 0;
 
   return (
     <>

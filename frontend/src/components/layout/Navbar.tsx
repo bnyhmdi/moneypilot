@@ -15,14 +15,11 @@ import { Logo } from './Logo';
 const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Beranda',
   '/transactions': 'Transaksi',
-  '/budgets': 'Anggaran',
   '/savings': 'Target Tabungan',
   '/debts': 'Hutang & Piutang',
   '/investments': 'Investasi',
-  '/subscriptions': 'Langganan',
   '/calendar': 'Kalender Keuangan',
   '/analytics': 'Analisis',
-  '/ai-insight': 'AI Insight',
   '/reports': 'Laporan',
   '/settings': 'Pengaturan',
 };

@@ -14,14 +14,11 @@ const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
 // App pages (lazy loaded)
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
-const BudgetsPage = lazy(() => import('./pages/BudgetsPage'));
 const SavingsPage = lazy(() => import('./pages/SavingsPage'));
 const DebtsPage = lazy(() => import('./pages/DebtsPage'));
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
-const SubscriptionsPage = lazy(() => import('./pages/SubscriptionsPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
-const AIInsightPage = lazy(() => import('./pages/AIInsightPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
@@ -80,14 +77,11 @@ export default function App() {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
-              <Route path="budgets" element={<BudgetsPage />} />
               <Route path="savings" element={<SavingsPage />} />
               <Route path="debts" element={<DebtsPage />} />
               <Route path="investments" element={<InvestmentsPage />} />
-              <Route path="subscriptions" element={<SubscriptionsPage />} />
               <Route path="calendar" element={<CalendarPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="ai-insight" element={<AIInsightPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="expenses" element={<ExpensesPage />} />

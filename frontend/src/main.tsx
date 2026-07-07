@@ -7,7 +7,7 @@ import './index.css';
 import { registerSW } from 'virtual:pwa-register';
 // PWA Auto-Recovery and Version-Management system
 try {
-  const APP_VERSION = '1.0.2';
+  const APP_VERSION = '1.0.3';
   const savedVersion = localStorage.getItem('app_version');
 
   if (savedVersion !== APP_VERSION) {

@@ -196,7 +196,7 @@ export default function DashboardPage() {
                     <stop offset="95%" stopColor="#D07A50" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EAE6DF" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#78716C' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#78716C' }} axisLine={false} tickLine={false} tickFormatter={(v) => abbreviateNumber(v)} />
                 <Tooltip content={<CustomTooltip />} />

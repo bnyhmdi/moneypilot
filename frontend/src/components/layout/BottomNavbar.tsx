@@ -50,16 +50,13 @@ export const BottomNavbar = () => {
 
   // Secondary Menu Items (opened via "Lainnya")
   const secondaryItems = [
-    { path: '/budgets', label: 'Anggaran', icon: PiggyBank },
     { path: '/analytics', label: 'Analisis', icon: BarChart3 },
     { path: '/debts', label: 'Hutang', icon: CreditCard },
     { path: '/investments', label: 'Investasi', icon: TrendingUp },
-    { path: '/subscriptions', label: 'Langganan', icon: Repeat },
     { path: '/calendar', label: 'Kalender', icon: Calendar },
     { path: '/reports', label: 'Laporan', icon: FileText },
     { path: '/settings', label: 'Pengaturan', icon: Settings },
     { path: '/help', label: 'Bantuan', icon: HelpCircle },
-    { path: '/ai-insight', label: 'AI', icon: Sparkles },
   ];
 
   // Check if current route is in secondary items to highlight the "Lainnya" tab

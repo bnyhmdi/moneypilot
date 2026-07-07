@@ -11,17 +11,37 @@ import { DeleteConfirmModal } from '../components/layout/DeleteConfirmModal';
 
 const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
   const queryClient = useQueryClient();
+  const [displayAmount, setDisplayAmount] = useState<string>(
+    debt?.amount ? Number(debt.amount).toLocaleString('id-ID') : ''
+  );
+  const [displayPaidAmount, setDisplayPaidAmount] = useState<string>(
+    debt?.paidAmount ? Number(debt.paidAmount).toLocaleString('id-ID') : ''
+  );
+  const [amountError, setAmountError] = useState(false);
+
   const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       title: debt?.title || '',
       creditor: debt?.creditor || '',
-      amount: debt?.amount || '',
-      paidAmount: debt?.paidAmount || 0,
       dueDate: getLocalDateString(debt?.dueDate),
       status: debt?.status || 'unpaid',
       notes: debt?.notes || '',
     },
   });
+
+  const parseIndonesianNumber = (val: string): number => {
+    const clean = val.replace(/\./g, '').replace(/,/g, '.');
+    return clean ? Number(clean) : 0;
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>, setter: (v: string) => void) => {
+    const val = e.target.value.replace(/\D/g, '');
+    if (!val) {
+      setter('');
+      return;
+    }
+    setter(Number(val).toLocaleString('id-ID'));
+  };
 
   const mutation = useMutation({
     mutationFn: (data: any) =>
@@ -37,6 +57,21 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
     onError: (err: any) => toast.error(err.response?.data?.message || 'Gagal menyimpan hutang'),
   });
 
+  const onSubmit = (data: any) => {
+    const amountVal = parseIndonesianNumber(displayAmount);
+    const paidAmountVal = parseIndonesianNumber(displayPaidAmount);
+    if (amountVal <= 0) {
+      setAmountError(true);
+      return;
+    }
+    setAmountError(false);
+    mutation.mutate({
+      ...data,
+      amount: amountVal,
+      paidAmount: paidAmountVal,
+    });
+  };
+
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <motion.div
@@ -49,7 +84,7 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
           {debt ? 'Edit Catatan Hutang' : 'Tambah Catatan Hutang'}
         </h2>
 
-        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="label">Nama Hutang / Deskripsi</label>
             <input
@@ -75,17 +110,23 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
             <div className="flex-1">
               <label className="label">Jumlah Hutang (Rp)</label>
               <input
-                {...register('amount', { required: true, min: 1 })}
-                type="number"
+                type="text"
+                value={displayAmount}
+                onChange={(e) => {
+                  setAmountError(false);
+                  handleAmountChange(e, setDisplayAmount);
+                }}
                 placeholder="0"
                 className="input"
               />
+              {amountError && <p className="text-xs text-red-500 mt-1">Jumlah hutang harus lebih besar dari 0</p>}
             </div>
             <div className="flex-1">
               <label className="label">Telah Dibayar (Rp)</label>
               <input
-                {...register('paidAmount', { min: 0 })}
-                type="number"
+                type="text"
+                value={displayPaidAmount}
+                onChange={(e) => handleAmountChange(e, setDisplayPaidAmount)}
                 placeholder="0"
                 className="input"
               />
@@ -131,16 +172,36 @@ const DebtModal = ({ debt, onClose }: { debt?: Debt; onClose: () => void }) => {
 
 const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onClose: () => void }) => {
   const queryClient = useQueryClient();
+  const [displayAmount, setDisplayAmount] = useState<string>(
+    receivable?.amount ? Number(receivable.amount).toLocaleString('id-ID') : ''
+  );
+  const [displayPaidAmount, setDisplayPaidAmount] = useState<string>(
+    receivable?.paidAmount ? Number(receivable.paidAmount).toLocaleString('id-ID') : ''
+  );
+  const [amountError, setAmountError] = useState(false);
+
   const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       borrowerName: receivable?.borrowerName || '',
-      amount: receivable?.amount || '',
-      paidAmount: receivable?.paidAmount || 0,
       dueDate: getLocalDateString(receivable?.dueDate),
       status: receivable?.status || 'unpaid',
       notes: receivable?.notes || '',
     },
   });
+
+  const parseIndonesianNumber = (val: string): number => {
+    const clean = val.replace(/\./g, '').replace(/,/g, '.');
+    return clean ? Number(clean) : 0;
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>, setter: (v: string) => void) => {
+    const val = e.target.value.replace(/\D/g, '');
+    if (!val) {
+      setter('');
+      return;
+    }
+    setter(Number(val).toLocaleString('id-ID'));
+  };
 
   const mutation = useMutation({
     mutationFn: (data: any) =>
@@ -156,6 +217,21 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
     onError: (err: any) => toast.error(err.response?.data?.message || 'Gagal menyimpan piutang'),
   });
 
+  const onSubmit = (data: any) => {
+    const amountVal = parseIndonesianNumber(displayAmount);
+    const paidAmountVal = parseIndonesianNumber(displayPaidAmount);
+    if (amountVal <= 0) {
+      setAmountError(true);
+      return;
+    }
+    setAmountError(false);
+    mutation.mutate({
+      ...data,
+      amount: amountVal,
+      paidAmount: paidAmountVal,
+    });
+  };
+
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <motion.div
@@ -168,7 +244,7 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
           {receivable ? 'Edit Catatan Piutang' : 'Tambah Catatan Piutang'}
         </h2>
 
-        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="label">Nama Peminjam</label>
             <input
@@ -184,17 +260,23 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
             <div className="flex-1">
               <label className="label">Jumlah Piutang (Rp)</label>
               <input
-                {...register('amount', { required: true, min: 1 })}
-                type="number"
+                type="text"
+                value={displayAmount}
+                onChange={(e) => {
+                  setAmountError(false);
+                  handleAmountChange(e, setDisplayAmount);
+                }}
                 placeholder="0"
                 className="input"
               />
+              {amountError && <p className="text-xs text-red-500 mt-1">Jumlah piutang harus lebih besar dari 0</p>}
             </div>
             <div className="flex-1">
               <label className="label">Telah Diterima (Rp)</label>
               <input
-                {...register('paidAmount', { min: 0 })}
-                type="number"
+                type="text"
+                value={displayPaidAmount}
+                onChange={(e) => handleAmountChange(e, setDisplayPaidAmount)}
                 placeholder="0"
                 className="input"
               />
@@ -238,12 +320,120 @@ const ReceivableModal = ({ receivable, onClose }: { receivable?: Receivable; onC
   );
 };
 
+const InstallmentModal = ({ 
+  item, 
+  type, 
+  onClose 
+}: { 
+  item: any; 
+  type: 'debt' | 'receivable'; 
+  onClose: () => void 
+}) => {
+  const queryClient = useQueryClient();
+  const [displayAmount, setDisplayAmount] = useState('');
+  const remaining = Number(item.amount) - Number(item.paidAmount);
+
+  const parseIndonesianNumber = (val: string): number => {
+    const clean = val.replace(/\./g, '').replace(/,/g, '.');
+    return clean ? Number(clean) : 0;
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/\D/g, '');
+    if (!val) {
+      setDisplayAmount('');
+      return;
+    }
+    setDisplayAmount(Number(val).toLocaleString('id-ID'));
+  };
+
+  const mutation = useMutation({
+    mutationFn: (data: any) =>
+      type === 'debt'
+        ? api.put(`/debts/${item.id}`, data)
+        : api.put(`/receivables/${item.id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [type === 'debt' ? 'debts' : 'receivables'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      toast.success(type === 'debt' ? 'Cicilan hutang disimpan' : 'Cicilan piutang disimpan');
+      onClose();
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Gagal menyimpan cicilan'),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedAmount = parseIndonesianNumber(displayAmount);
+    if (parsedAmount <= 0) {
+      toast.error('Jumlah cicilan harus lebih besar dari 0');
+      return;
+    }
+    if (parsedAmount > remaining) {
+      toast.error(`Jumlah cicilan tidak boleh melebihi sisa tagihan (${formatCurrency(remaining)})`);
+      return;
+    }
+
+    const newPaidAmount = Number(item.paidAmount) + parsedAmount;
+    const newStatus = newPaidAmount >= Number(item.amount) ? 'paid' : 'partial';
+
+    mutation.mutate({
+      paidAmount: newPaidAmount,
+      status: newStatus,
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="modal-content p-6 max-w-sm w-full"
+      >
+        <h2 className="text-lg font-bold text-gray-900 mb-4">
+          Bayar Cicilan / Angsuran
+        </h2>
+        
+        <div className="mb-4 p-3 bg-stone-50 border border-stone-100 rounded-xl space-y-1">
+          <p className="text-xs text-gray-500">Kreditor/Debitur: <span className="font-bold text-gray-700">{item.title || item.borrowerName}</span></p>
+          <p className="text-xs text-gray-500">Total Tagihan: <span className="font-semibold text-gray-700">{formatCurrency(Number(item.amount))}</span></p>
+          <p className="text-xs text-gray-500">Telah Dibayar: <span className="font-semibold text-emerald-600">{formatCurrency(Number(item.paidAmount))}</span></p>
+          <p className="text-xs text-gray-500">Sisa Sisa Tagihan: <span className="font-bold text-amber-600">{formatCurrency(remaining)}</span></p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="label">Jumlah Cicilan Baru (Rp)</label>
+            <input
+              type="text"
+              value={displayAmount}
+              onChange={handleAmountChange}
+              placeholder="0"
+              className="input text-lg font-bold text-stone-800"
+              autoFocus
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <button type="button" onClick={onClose} className="btn btn-secondary flex-1">Batal</button>
+            <button type="submit" className="btn btn-primary flex-1" disabled={mutation.isPending}>
+              {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </div>
+  );
+};
+
 export default function DebtsPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'debt' | 'receivable'>('debt');
   const [showModal, setShowModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any | null>(null);
   const [deletingItem, setDeletingItem] = useState<any | null>(null);
+  const [installmentItem, setInstallmentItem] = useState<any | null>(null);
+  const [installmentType, setInstallmentType] = useState<'debt' | 'receivable'>('debt');
 
   // Queries
   const { data: debtData, isLoading: debtLoading } = useQuery({
@@ -483,7 +673,16 @@ export default function DebtsPage() {
                           <td>
                             <div className="flex gap-1.5">
                               {d.status !== 'paid' && (
-                                <button onClick={() => quickPayDebtMutation.mutate(d)} className="btn btn-secondary btn-sm text-xs py-1">Lunas</button>
+                                <>
+                                  <button 
+                                    onClick={() => { setInstallmentItem(d); setInstallmentType('debt'); }} 
+                                    className="btn btn-secondary btn-sm text-xs py-1"
+                                    style={{ background: 'rgba(197, 160, 89, 0.1)', color: '#C5A059', border: '1px solid rgba(197, 160, 89, 0.2)' }}
+                                  >
+                                    Cicil
+                                  </button>
+                                  <button onClick={() => quickPayDebtMutation.mutate(d)} className="btn btn-secondary btn-sm text-xs py-1">Lunas</button>
+                                </>
                               )}
                               <button onClick={() => { setSelectedItem(d); setShowModal(true); }} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-blue-600"><Edit2 size={13} /></button>
                               <button onClick={() => handleDelete(d)} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-red-500"><Trash2 size={13} /></button>
@@ -517,7 +716,16 @@ export default function DebtsPage() {
                     {d.dueDate && <p className="text-[10px] text-gray-400 mb-3 flex items-center gap-1"><Calendar size={10}/>{formatDate(d.dueDate, 'medium')}</p>}
                     <div className="flex gap-2 pt-2 border-t border-gray-100">
                       {d.status !== 'paid' && (
-                        <button onClick={() => quickPayDebtMutation.mutate(d)} className="btn btn-secondary btn-sm text-xs flex-1">Lunas</button>
+                        <>
+                          <button 
+                            onClick={() => { setInstallmentItem(d); setInstallmentType('debt'); }} 
+                            className="btn btn-secondary btn-sm text-xs flex-1"
+                            style={{ background: 'rgba(197, 160, 89, 0.1)', color: '#C5A059', border: '1px solid rgba(197, 160, 89, 0.2)' }}
+                          >
+                            Cicil
+                          </button>
+                          <button onClick={() => quickPayDebtMutation.mutate(d)} className="btn btn-secondary btn-sm text-xs flex-1">Lunas</button>
+                        </>
                       )}
                       <button onClick={() => { setSelectedItem(d); setShowModal(true); }} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-blue-600"><Edit2 size={13}/></button>
                       <button onClick={() => handleDelete(d)} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-red-500"><Trash2 size={13}/></button>
@@ -577,7 +785,16 @@ export default function DebtsPage() {
                         <td>
                           <div className="flex gap-1.5">
                             {r.status !== 'paid' && (
-                              <button onClick={() => quickPayRecMutation.mutate(r)} className="btn btn-secondary btn-sm text-xs py-1">Lunas</button>
+                              <>
+                                <button 
+                                  onClick={() => { setInstallmentItem(r); setInstallmentType('receivable'); }} 
+                                  className="btn btn-secondary btn-sm text-xs py-1"
+                                  style={{ background: 'rgba(197, 160, 89, 0.1)', color: '#C5A059', border: '1px solid rgba(197, 160, 89, 0.2)' }}
+                                >
+                                  Cicil
+                                </button>
+                                <button onClick={() => quickPayRecMutation.mutate(r)} className="btn btn-secondary btn-sm text-xs py-1">Lunas</button>
+                              </>
                             )}
                             <button onClick={() => { setSelectedItem(r); setShowModal(true); }} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-blue-600"><Edit2 size={13} /></button>
                             <button onClick={() => handleDelete(r)} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-red-500"><Trash2 size={13} /></button>
@@ -611,7 +828,16 @@ export default function DebtsPage() {
                   {r.dueDate && <p className="text-[10px] text-gray-400 mb-3 flex items-center gap-1"><Calendar size={10}/>{formatDate(r.dueDate, 'medium')}</p>}
                   <div className="flex gap-2 pt-2 border-t border-gray-100">
                     {r.status !== 'paid' && (
-                      <button onClick={() => quickPayRecMutation.mutate(r)} className="btn btn-secondary btn-sm text-xs flex-1">Lunas</button>
+                      <>
+                        <button 
+                          onClick={() => { setInstallmentItem(r); setInstallmentType('receivable'); }} 
+                          className="btn btn-secondary btn-sm text-xs flex-1"
+                          style={{ background: 'rgba(197, 160, 89, 0.1)', color: '#C5A059', border: '1px solid rgba(197, 160, 89, 0.2)' }}
+                        >
+                          Cicil
+                        </button>
+                        <button onClick={() => quickPayRecMutation.mutate(r)} className="btn btn-secondary btn-sm text-xs flex-1">Lunas</button>
+                      </>
                     )}
                     <button onClick={() => { setSelectedItem(r); setShowModal(true); }} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-blue-600"><Edit2 size={13}/></button>
                     <button onClick={() => handleDelete(r)} className="btn btn-ghost btn-icon btn-sm text-gray-400 hover:text-red-500"><Trash2 size={13}/></button>
@@ -659,6 +885,13 @@ export default function DebtsPage() {
               { label: 'Jumlah', value: formatCurrency(Number(deletingItem.amount)) },
               { label: 'Sisa', value: formatCurrency(Number(deletingItem.amount) - Number(deletingItem.paidAmount)) },
             ]}
+          />
+        )}
+        {installmentItem && (
+          <InstallmentModal
+            item={installmentItem}
+            type={installmentType}
+            onClose={() => setInstallmentItem(null)}
           />
         )}
       </AnimatePresence>

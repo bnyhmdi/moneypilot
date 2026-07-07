@@ -6,7 +6,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import api from '../api/axios';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, abbreviateNumber } from '../utils/formatters';
 import { FinancialRecordsCard } from '../components/dashboard/FinancialRecordsCard';
 
 export default function AnalyticsPage() {
@@ -75,7 +75,7 @@ export default function AnalyticsPage() {
 
               {cashFlowData && cashFlowData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={320}>
-                  <AreaChart data={cashFlowData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <AreaChart data={cashFlowData} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorInc" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#C5A059" stopOpacity={0.15} />
@@ -86,9 +86,9 @@ export default function AnalyticsPage() {
                         <stop offset="95%" stopColor="#D07A50" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EAE6DF" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                     <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#78716C' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 10, fill: '#78716C' }} axisLine={false} tickLine={false} tickFormatter={(v) => `Rp ${v / 1_000_000}Jt`} />
+                    <YAxis tick={{ fontSize: 10, fill: '#78716C' }} axisLine={false} tickLine={false} tickFormatter={(v) => abbreviateNumber(v)} />
                     <Tooltip formatter={(value) => formatCurrency(Number(value))} />
                     <Legend />
                     <Area type="monotone" dataKey="income" name="Pemasukan" stroke="#C5A059" strokeWidth={2.5} fill="url(#colorInc)" />
