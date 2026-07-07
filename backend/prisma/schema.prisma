@@ -50,6 +50,7 @@ model RefreshToken {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("refresh_tokens")
 }
 
@@ -63,6 +64,7 @@ model PasswordReset {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("password_resets")
 }
 
@@ -79,6 +81,8 @@ model Transaction {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, transactionDate])
+  @@index([userId, createdAt])
   @@map("transactions")
 }
 
@@ -115,6 +119,7 @@ model SavingsGoal {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, isCompleted, targetDate])
   @@map("savings_goals")
 }
 
@@ -133,6 +138,7 @@ model Debt {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, status, dueDate])
   @@map("debts")
 }
 
@@ -150,6 +156,7 @@ model Receivable {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, status, dueDate])
   @@map("receivables")
 }
 
@@ -168,6 +175,7 @@ model Subscription {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, status, renewalDate])
   @@map("subscriptions")
 }
 
@@ -185,6 +193,7 @@ model Investment {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, purchaseDate])
   @@map("investments")
 }
 
@@ -199,6 +208,7 @@ model Notification {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, isRead, createdAt])
   @@map("notifications")
 }
 
@@ -212,6 +222,7 @@ model Report {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, createdAt])
   @@map("reports")
 }
 
@@ -226,6 +237,7 @@ model OtpCode {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, expiresAt])
   @@map("otp_codes")
 }
 
@@ -241,5 +253,7 @@ model Expense {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, expenseDate])
+  @@index([userId, createdAt])
   @@map("expenses")
 }

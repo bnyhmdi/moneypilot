@@ -9,6 +9,32 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
+    // Generate queries for the last 6 months cash flow
+    const cashFlowPromises = [];
+    for (let i = 0; i < 6; i++) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      const start = new Date(d.getFullYear(), d.getMonth(), 1);
+      const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59);
+      const label = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+      cashFlowPromises.push(
+        prisma.transaction.groupBy({
+          by: ['type'],
+          where: { userId, transactionDate: { gte: start, lte: end } },
+          _sum: { amount: true }
+        }).then(res => {
+          let income = 0;
+          let expense = 0;
+          res.forEach(item => {
+            if (item.type === 'income') income = item._sum.amount || 0;
+            else if (item.type === 'expense') expense = item._sum.amount || 0;
+          });
+          return { month: label, income, expense };
+        })
+      );
+    }
+
     // Run all queries in parallel
     const [
       incomeResult,
@@ -21,8 +47,8 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
       upcomingSubscriptions,
       upcomingDebts,
       savingsGoals,
-      cashFlowDataRaw,
       budgets,
+      cashFlowDataRaw,
     ] = await Promise.all([
       // Total income this month
       prisma.transaction.aggregate({
@@ -42,79 +68,83 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
       prisma.debt.aggregate({ where: { userId, status: { not: 'paid' } }, _sum: { amount: true } }),
       // Total unpaid receivables
       prisma.receivable.aggregate({ where: { userId, status: { not: 'paid' } }, _sum: { amount: true } }),
-      // Recent transactions
+      // Recent transactions (select columns)
       prisma.transaction.findMany({
         where: { userId },
+        select: {
+          id: true,
+          type: true,
+          category: true,
+          amount: true,
+          note: true,
+          transactionDate: true,
+        },
         orderBy: { transactionDate: 'desc' },
         take: 5,
       }),
-      // Upcoming subscriptions (next 7 days)
+      // Upcoming subscriptions (next 7 days) (select columns)
       prisma.subscription.findMany({
         where: {
           userId,
           status: 'active',
           renewalDate: { gte: now, lte: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000) },
         },
+        select: {
+          id: true,
+          serviceName: true,
+          amount: true,
+          billingCycle: true,
+          renewalDate: true,
+        },
         orderBy: { renewalDate: 'asc' },
         take: 5,
       }),
-      // Upcoming debts (next 30 days)
+      // Upcoming debts (next 30 days) (select columns)
       prisma.debt.findMany({
         where: {
           userId,
           status: { not: 'paid' },
           dueDate: { gte: now, lte: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) },
         },
+        select: {
+          id: true,
+          title: true,
+          amount: true,
+          paidAmount: true,
+          dueDate: true,
+        },
         orderBy: { dueDate: 'asc' },
         take: 3,
       }),
-      // Active savings goals
+      // Active savings goals (select columns)
       prisma.savingsGoal.findMany({
         where: { userId, isCompleted: false },
+        select: {
+          id: true,
+          title: true,
+          targetAmount: true,
+          currentAmount: true,
+          targetDate: true,
+        },
         orderBy: { targetDate: 'asc' },
         take: 3,
       }),
-      // Cash flow last 6 months (fetch transactions)
-      prisma.transaction.findMany({
-        where: {
-          userId,
-          transactionDate: {
-            gte: new Date(new Date().setMonth(new Date().getMonth() - 6)),
-          },
-        },
-        select: {
-          type: true,
-          amount: true,
-          transactionDate: true,
-        },
-        orderBy: {
-          transactionDate: 'asc',
-        },
-      }),
-      // Current month budgets
+      // Current month budgets (select columns)
       prisma.budget.findMany({
         where: { userId, month: now.getMonth() + 1, year: now.getFullYear() },
+        select: {
+          id: true,
+          category: true,
+          monthlyLimit: true,
+          currentUsage: true,
+        },
         orderBy: { category: 'asc' },
       }),
+      // Cash flow last 6 months (6 monthly aggregates in parallel)
+      Promise.all(cashFlowPromises),
     ]);
 
-    const cashFlowMap = new Map<string, { month: string; income: number; expense: number }>();
-    cashFlowDataRaw.forEach(tx => {
-      const date = new Date(tx.transactionDate);
-      const key = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); // "Mon YYYY"
-      
-      if (!cashFlowMap.has(key)) {
-        cashFlowMap.set(key, { month: key, income: 0, expense: 0 });
-      }
-      
-      const val = cashFlowMap.get(key)!;
-      if (tx.type === 'income') {
-        val.income += Number(tx.amount);
-      } else {
-        val.expense += Number(tx.amount);
-      }
-    });
-    const cashFlowData = Array.from(cashFlowMap.values());
+    const cashFlowData = cashFlowDataRaw.reverse();
 
     const totalIncome = Number(incomeResult._sum.amount) || 0;
     const totalExpense = Number(expenseResult._sum.amount) || 0;

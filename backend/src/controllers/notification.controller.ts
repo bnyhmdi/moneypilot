@@ -5,15 +5,24 @@ import { createError } from '../middleware/error.middleware';
 
 export const getNotifications = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const notifications = await prisma.notification.findMany({
-      where: { userId: req.user!.userId },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
-
-    const unreadCount = await prisma.notification.count({
-      where: { userId: req.user!.userId, isRead: false },
-    });
+    const [notifications, unreadCount] = await Promise.all([
+      prisma.notification.findMany({
+        where: { userId: req.user!.userId },
+        select: {
+          id: true,
+          title: true,
+          message: true,
+          type: true,
+          isRead: true,
+          createdAt: true
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+      prisma.notification.count({
+        where: { userId: req.user!.userId, isRead: false },
+      })
+    ]);
 
     res.json({ success: true, data: { notifications, unreadCount } });
   } catch (err) {

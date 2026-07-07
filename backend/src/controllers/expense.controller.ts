@@ -29,6 +29,13 @@ export const getExpenses = async (req: AuthRequest, res: Response, next: NextFun
     const [expenses, total] = await Promise.all([
       prisma.expense.findMany({
         where,
+        select: {
+          id: true,
+          category: true,
+          amount: true,
+          note: true,
+          expenseDate: true
+        },
         orderBy: { [sortBy]: sortOrder },
         skip,
         take: Number(limit),

@@ -36,6 +36,17 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'moneypilot-auth',
+      version: 1,
+      migrate: (persistedState: any, version: number) => {
+        if (version < 1) {
+          return {
+            user: null,
+            accessToken: null,
+            isAuthenticated: false,
+          };
+        }
+        return persistedState;
+      },
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,

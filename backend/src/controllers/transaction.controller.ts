@@ -31,6 +31,14 @@ export const getTransactions = async (req: AuthRequest, res: Response, next: Nex
     const [transactions, total] = await Promise.all([
       prisma.transaction.findMany({
         where,
+        select: {
+          id: true,
+          type: true,
+          category: true,
+          amount: true,
+          note: true,
+          transactionDate: true
+        },
         orderBy: { [sortBy]: sortOrder },
         skip,
         take: Number(limit),

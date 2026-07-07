@@ -1,6 +1,14 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { BottomNavbar } from './BottomNavbar';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Suspense } from 'react';
+
+const RouteLoader = () => (
+  <div className="flex flex-col items-center justify-center py-24 space-y-4">
+    <div className="w-8 h-8 rounded-full border-2 border-[#C5A059] border-t-transparent animate-spin" />
+    <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider">Memuat Halaman...</p>
+  </div>
+);
 
 export const AppLayout = () => {
   const location = useLocation();
@@ -23,7 +31,9 @@ export const AppLayout = () => {
                 damping: 32,
               }}
             >
-              <Outlet />
+              <Suspense fallback={<RouteLoader />}>
+                <Outlet />
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

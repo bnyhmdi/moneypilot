@@ -5,6 +5,48 @@ import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
+// PWA Auto-Recovery and Version-Management system
+try {
+  const APP_VERSION = '1.0.2';
+  const savedVersion = localStorage.getItem('app_version');
+
+  if (savedVersion !== APP_VERSION) {
+    // 1. Unregister all old service workers
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+
+    // 2. Delete all browser caches
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        for (const key of keys) {
+          caches.delete(key);
+        }
+      });
+    }
+
+    // 3. Clear storage but preserve user auth session
+    const authSession = localStorage.getItem('moneypilot-auth');
+    localStorage.clear();
+    if (authSession) {
+      localStorage.setItem('moneypilot-auth', authSession);
+    }
+
+    // 4. Set current version
+    localStorage.setItem('app_version', APP_VERSION);
+
+    // 5. Force reload to fetch fresh assets
+    window.location.reload();
+  }
+} catch (e) {
+  console.error('Error running self-recovery update:', e);
+  localStorage.clear();
+  window.location.reload();
+}
 
 // Register PWA service worker
 registerSW({ immediate: true });
