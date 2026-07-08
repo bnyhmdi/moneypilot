@@ -92,7 +92,7 @@ export const createOrder = async (req: AuthRequest, res: Response, next: NextFun
 export const updateOrder = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { productName, price, clientName, purchaseDate, paymentStatus, notes, orderType, paymentMethod } = req.body;
 
     // Verify ownership
@@ -125,7 +125,7 @@ export const updateOrder = async (req: AuthRequest, res: Response, next: NextFun
 export const deleteOrder = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     const existing = await prisma.businessOrder.findFirst({ where: { id, userId } });
     if (!existing) {
@@ -165,7 +165,7 @@ export const createExpense = async (req: AuthRequest, res: Response, next: NextF
 export const updateExpense = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { category, amount, expenseDate, notes } = req.body;
 
     const existing = await prisma.businessExpense.findFirst({ where: { id, userId } });
@@ -193,7 +193,7 @@ export const updateExpense = async (req: AuthRequest, res: Response, next: NextF
 export const deleteExpense = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     const existing = await prisma.businessExpense.findFirst({ where: { id, userId } });
     if (!existing) {
