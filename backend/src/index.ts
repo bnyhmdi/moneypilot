@@ -21,6 +21,7 @@ import analyticsRoutes from './routes/analytics.routes';
 import reportRoutes from './routes/report.routes';
 import expenseRoutes from './routes/expense.routes';
 import newsRoutes from './routes/news.routes';
+import businessRoutes from './routes/business.routes';
 import { errorHandler } from './middleware/error.middleware';
 import { startDatabaseMaintenanceSchedule } from './utils/dbOptimizer';
 
@@ -82,6 +83,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/business', businessRoutes);
 
 // 404 handler
 app.use((_req, res) => {

@@ -7,9 +7,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -37,6 +36,8 @@ model User {
   passwordResets PasswordReset[]
   otpCodes       OtpCode[]
   expenses       Expense[]
+  businessOrders   BusinessOrder[]
+  businessExpenses BusinessExpense[]
 
   @@map("users")
 }
@@ -257,3 +258,40 @@ model Expense {
   @@index([userId, createdAt])
   @@map("expenses")
 }
+
+model BusinessOrder {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  productName   String   @map("product_name")
+  price         Float
+  clientName    String   @map("client_name")
+  purchaseDate  DateTime @map("purchase_date")
+  paymentStatus String   @map("payment_status") // LUNAS, BELUM_LUNAS
+  notes         String?
+  orderType     String   @map("order_type")     // ONLINE, OFFLINE
+  paymentMethod String   @map("payment_method") // CASH, TRANSFER
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("business_orders")
+}
+
+model BusinessExpense {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  category    String
+  amount      Float
+  expenseDate DateTime @map("expense_date")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("business_expenses")
+}
+

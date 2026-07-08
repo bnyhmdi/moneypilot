@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ArrowLeftRight, PiggyBank, Target,
   CreditCard, TrendingUp, Repeat, Calendar,
   BarChart3, Sparkles, FileText, Settings,
-  LogOut, Menu, X, Calculator, TrendingDown, HelpCircle, Newspaper
+  LogOut, Menu, X, Calculator, TrendingDown, HelpCircle, Newspaper, Store
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useMutation } from '@tanstack/react-query';
@@ -52,6 +52,7 @@ export const BottomNavbar = () => {
   const secondaryItems = [
     { path: '/analytics', label: 'Analisis', icon: BarChart3 },
     { path: '/debts', label: 'Hutang', icon: CreditCard },
+    { path: '/business', label: 'Usaha', icon: Store },
     { path: '/investments', label: 'Investasi', icon: TrendingUp },
     { path: '/calendar', label: 'Kalender', icon: Calendar },
     { path: '/reports', label: 'Laporan', icon: FileText },

@@ -24,6 +24,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
+const BusinessPage = lazy(() => import('./pages/BusinessPage'));
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuthStore();
@@ -87,6 +88,7 @@ export default function App() {
               <Route path="expenses" element={<ExpensesPage />} />
               <Route path="help" element={<HelpPage />} />
               <Route path="news" element={<NewsPage />} />
+              <Route path="business" element={<BusinessPage />} />
             </Route>
 
             {/* Fallback */}
