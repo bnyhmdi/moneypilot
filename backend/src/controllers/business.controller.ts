@@ -26,22 +26,19 @@ const calculateSummary = (orders: any[], expenses: any[]) => {
 export const getBusinessData = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { startDate, endDate } = req.query as Record<string, string>;
+    const { date } = req.query as Record<string, string>;
 
     const orderWhere: any = { userId };
     const expenseWhere: any = { userId };
 
-    if (startDate || endDate) {
-      orderWhere.purchaseDate = {};
-      expenseWhere.expenseDate = {};
-      if (startDate) {
-        orderWhere.purchaseDate.gte = new Date(startDate);
-        expenseWhere.expenseDate.gte = new Date(startDate);
-      }
-      if (endDate) {
-        orderWhere.purchaseDate.lte = new Date(endDate);
-        expenseWhere.expenseDate.lte = new Date(endDate);
-      }
+    if (date) {
+      const dayStart = new Date(date);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(date);
+      dayEnd.setHours(23, 59, 59, 999);
+
+      orderWhere.purchaseDate = { gte: dayStart, lte: dayEnd };
+      expenseWhere.expenseDate = { gte: dayStart, lte: dayEnd };
     }
 
     const [orders, expenses] = await Promise.all([
@@ -215,22 +212,19 @@ export const deleteExpense = async (req: AuthRequest, res: Response, next: NextF
 export const exportBusinessPDF = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { startDate, endDate } = req.query as Record<string, string>;
+    const { date } = req.query as Record<string, string>;
 
     const orderWhere: any = { userId };
     const expenseWhere: any = { userId };
 
-    if (startDate || endDate) {
-      orderWhere.purchaseDate = {};
-      expenseWhere.expenseDate = {};
-      if (startDate) {
-        orderWhere.purchaseDate.gte = new Date(startDate);
-        expenseWhere.expenseDate.gte = new Date(startDate);
-      }
-      if (endDate) {
-        orderWhere.purchaseDate.lte = new Date(endDate);
-        expenseWhere.expenseDate.lte = new Date(endDate);
-      }
+    if (date) {
+      const dayStart = new Date(date);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(date);
+      dayEnd.setHours(23, 59, 59, 999);
+
+      orderWhere.purchaseDate = { gte: dayStart, lte: dayEnd };
+      expenseWhere.expenseDate = { gte: dayStart, lte: dayEnd };
     }
 
     const [orders, expenses, user] = await Promise.all([
@@ -248,8 +242,12 @@ export const exportBusinessPDF = async (req: AuthRequest, res: Response, next: N
 
     const pdfBuffer = await generateBusinessReportPDF({ orders, expenses, summary }, { name: user.name, email: user.email });
 
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const timeStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename=MoneyPilot-Laporan-Usaha.pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=MoneyPilot-Laporan-Usaha-${timeStr}.pdf`);
     res.send(pdfBuffer);
   } catch (err) {
     next(err);
@@ -260,22 +258,19 @@ export const exportBusinessPDF = async (req: AuthRequest, res: Response, next: N
 export const exportBusinessExcel = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { startDate, endDate } = req.query as Record<string, string>;
+    const { date } = req.query as Record<string, string>;
 
     const orderWhere: any = { userId };
     const expenseWhere: any = { userId };
 
-    if (startDate || endDate) {
-      orderWhere.purchaseDate = {};
-      expenseWhere.expenseDate = {};
-      if (startDate) {
-        orderWhere.purchaseDate.gte = new Date(startDate);
-        expenseWhere.expenseDate.gte = new Date(startDate);
-      }
-      if (endDate) {
-        orderWhere.purchaseDate.lte = new Date(endDate);
-        expenseWhere.expenseDate.lte = new Date(endDate);
-      }
+    if (date) {
+      const dayStart = new Date(date);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(date);
+      dayEnd.setHours(23, 59, 59, 999);
+
+      orderWhere.purchaseDate = { gte: dayStart, lte: dayEnd };
+      expenseWhere.expenseDate = { gte: dayStart, lte: dayEnd };
     }
 
     const [orders, expenses] = await Promise.all([
@@ -329,8 +324,12 @@ export const exportBusinessExcel = async (req: AuthRequest, res: Response, next:
 
     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
 
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const timeStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename=MoneyPilot-Laporan-Usaha.xlsx');
+    res.setHeader('Content-Disposition', `attachment; filename=MoneyPilot-Laporan-Usaha-${timeStr}.xlsx`);
     res.send(buffer);
   } catch (err) {
     next(err);
@@ -346,3 +345,24 @@ function XcustomHeaderStyle(ws: XLSX.WorkSheet) {
   }
   ws['!cols'] = cols;
 }
+
+// 6. Delete all endpoints
+export const deleteAllOrders = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user!.userId;
+    await prisma.businessOrder.deleteMany({ where: { userId } });
+    res.json({ success: true, message: 'Semua pesanan berhasil dihapus' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteAllExpenses = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user!.userId;
+    await prisma.businessExpense.deleteMany({ where: { userId } });
+    res.json({ success: true, message: 'Semua pengeluaran berhasil dihapus' });
+  } catch (err) {
+    next(err);
+  }
+};

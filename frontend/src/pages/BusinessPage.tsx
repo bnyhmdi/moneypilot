@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Store, Plus, Edit2, Trash2, Calendar, FileText, Download, 
-  ShoppingBag, CreditCard, Wallet, Percent, Tag, User, 
-  HelpCircle, Printer, PlusCircle, CheckCircle2, AlertCircle, X 
+  Store, Plus, Edit2, Trash2, Calendar, Download, 
+  ShoppingBag, CreditCard, Wallet, Percent, Tag, 
+  Printer, CheckCircle2, AlertTriangle, X 
 } from 'lucide-react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
@@ -25,8 +25,11 @@ const parseDotsToNumber = (val: string) => {
 export default function BusinessPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'orders' | 'expenses'>('orders');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  
+  // Single date picker initialized automatically to the user's local phone date (sv-SE outputs YYYY-MM-DD)
+  const [filterDate, setFilterDate] = useState<string>(() => {
+    return new Date().toLocaleDateString('sv-SE');
+  });
 
   // Modal open states
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -35,12 +38,19 @@ export default function BusinessPage() {
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [editingExpense, setEditingExpense] = useState<any | null>(null);
 
-  // 1. Fetch entire business data
+  // Custom premium delete confirmation modal state
+  const [deleteTarget, setDeleteTarget] = useState<{
+    type: 'single-order' | 'single-expense' | 'all-orders' | 'all-expenses';
+    id?: string;
+    name?: string;
+  } | null>(null);
+
+  // 1. Fetch entire business data filtered by single date
   const { data: businessData, isLoading } = useQuery({
-    queryKey: ['business-data', startDate, endDate],
+    queryKey: ['business-data', filterDate],
     queryFn: async () => {
       const res = await api.get('/business', {
-        params: { startDate: startDate || undefined, endDate: endDate || undefined }
+        params: { date: filterDate || undefined }
       });
       return res.data.data;
     }
@@ -72,8 +82,20 @@ export default function BusinessPage() {
     mutationFn: (id: string) => api.delete(`/business/orders/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-data'] });
-      toast.success('Pesanan dihapus');
-    }
+      toast.success('Pesanan berhasil dihapus');
+      setDeleteTarget(null);
+    },
+    onError: () => toast.error('Gagal menghapus pesanan')
+  });
+
+  const deleteAllOrdersMutation = useMutation({
+    mutationFn: () => api.delete('/business/orders-all'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['business-data'] });
+      toast.success('Semua pesanan berhasil dibersihkan');
+      setDeleteTarget(null);
+    },
+    onError: () => toast.error('Gagal membersihkan pesanan')
   });
 
   // 3. Expenses CRUD Mutations
@@ -102,21 +124,38 @@ export default function BusinessPage() {
     mutationFn: (id: string) => api.delete(`/business/expenses/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-data'] });
-      toast.success('Pengeluaran dihapus');
-    }
+      toast.success('Pengeluaran berhasil dihapus');
+      setDeleteTarget(null);
+    },
+    onError: () => toast.error('Gagal menghapus pengeluaran')
+  });
+
+  const deleteAllExpensesMutation = useMutation({
+    mutationFn: () => api.delete('/business/expenses-all'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['business-data'] });
+      toast.success('Semua pengeluaran berhasil dibersihkan');
+      setDeleteTarget(null);
+    },
+    onError: () => toast.error('Gagal membersihkan pengeluaran')
   });
 
   // 4. File Exporters
   const handleExportPDF = async () => {
     try {
       const response = await api.get('/business/export-pdf', {
-        params: { startDate: startDate || undefined, endDate: endDate || undefined },
+        params: { date: filterDate || undefined },
         responseType: 'blob'
       });
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
-      link.download = `MoneyPilot-Laporan-Usaha-${new Date().toISOString().split('T')[0]}.pdf`;
+      
+      const now = new Date();
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const timeStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      
+      link.download = `MoneyPilot-Laporan-Usaha-${timeStr}.pdf`;
       link.click();
     } catch {
       toast.error('Gagal mengunduh PDF');
@@ -126,16 +165,35 @@ export default function BusinessPage() {
   const handleExportExcel = async () => {
     try {
       const response = await api.get('/business/export-excel', {
-        params: { startDate: startDate || undefined, endDate: endDate || undefined },
+        params: { date: filterDate || undefined },
         responseType: 'blob'
       });
       const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
-      link.download = `MoneyPilot-Laporan-Usaha-${new Date().toISOString().split('T')[0]}.xlsx`;
+
+      const now = new Date();
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const timeStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+      link.download = `MoneyPilot-Laporan-Usaha-${timeStr}.xlsx`;
       link.click();
     } catch {
       toast.error('Gagal mengunduh Excel');
+    }
+  };
+
+  // Perform delete dispatch based on target type
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    if (deleteTarget.type === 'single-order' && deleteTarget.id) {
+      deleteOrderMutation.mutate(deleteTarget.id);
+    } else if (deleteTarget.type === 'single-expense' && deleteTarget.id) {
+      deleteExpenseMutation.mutate(deleteTarget.id);
+    } else if (deleteTarget.type === 'all-orders') {
+      deleteAllOrdersMutation.mutate();
+    } else if (deleteTarget.type === 'all-expenses') {
+      deleteAllExpensesMutation.mutate();
     }
   };
 
@@ -145,32 +203,35 @@ export default function BusinessPage() {
 
   return (
     <div className="page-container space-y-6 p-4 sm:p-6 max-w-5xl mx-auto pb-24">
-      {/* Header section with date filters and export buttons */}
+      {/* Header section with single date picker and export buttons */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-extrabold text-stone-900 tracking-tight flex items-center gap-2">
             <Store className="text-[#C5A059]" size={20} />
-            Pengelolaan Keuangan Usaha
+            Keuangan Usaha
           </h2>
           <p className="text-xs text-stone-450 font-semibold">Monitor omset, piutang, pengeluaran, dan laba kotor toko Anda</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Date pickers */}
-          <div className="flex items-center gap-1.5 bg-white p-1 border border-stone-200 rounded-xl shadow-sm">
+          {/* Single Date Picker (No s/d range, defaults to device time) */}
+          <div className="flex items-center gap-1.5 bg-white p-1.5 border border-stone-200 rounded-xl shadow-sm">
+            <Calendar className="text-[#C5A059] ml-1" size={13} />
             <input
               type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="text-[10px] font-bold text-stone-700 bg-transparent border-0 focus:ring-0 p-1"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="text-xs font-bold text-stone-700 bg-transparent border-0 focus:ring-0 p-1"
             />
-            <span className="text-[10px] font-bold text-stone-400">s/d</span>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="text-[10px] font-bold text-stone-700 bg-transparent border-0 focus:ring-0 p-1"
-            />
+            {filterDate && (
+              <button 
+                onClick={() => setFilterDate('')} 
+                className="p-1 hover:bg-stone-50 rounded text-stone-400 hover:text-stone-600 transition-colors"
+                title="Tampilkan Semua Data"
+              >
+                <X size={12} />
+              </button>
+            )}
           </div>
 
           {/* Export PDF */}
@@ -193,7 +254,7 @@ export default function BusinessPage() {
         </div>
       </div>
 
-      {/* Top Summary Cards (Vertical structure from top-to-bottom) */}
+      {/* Top Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         {/* Card 1: Omset */}
         <div className="card p-4 flex items-center gap-3 bg-white border border-stone-100 rounded-2xl shadow-sm">
@@ -240,7 +301,7 @@ export default function BusinessPage() {
         </div>
       </div>
 
-      {/* Tabs Selector & Add Actions */}
+      {/* Tabs Selector & Add / Delete All Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-2">
         <div className="flex gap-2 p-1 bg-stone-100 rounded-xl w-max">
           <button
@@ -261,21 +322,40 @@ export default function BusinessPage() {
           </button>
         </div>
 
-        <button
-          onClick={() => {
-            if (activeTab === 'orders') {
-              setEditingOrder(null);
-              setShowOrderModal(true);
-            } else {
-              setEditingExpense(null);
-              setShowExpenseModal(true);
-            }
-          }}
-          className="px-4 py-2 bg-[#C5A059] text-white font-bold rounded-xl text-xs hover:bg-[#b08b47] transition-all flex items-center gap-1 shadow-sm w-max"
-        >
-          <Plus size={13} />
-          {activeTab === 'orders' ? 'Tambah Pesanan Baru' : 'Tambah Pengeluaran Baru'}
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Delete All Action Button (Conditional display based on items length) */}
+          {((activeTab === 'orders' && orders.length > 0) || (activeTab === 'expenses' && expenses.length > 0)) && (
+            <button
+              onClick={() => {
+                if (activeTab === 'orders') {
+                  setDeleteTarget({ type: 'all-orders' });
+                } else {
+                  setDeleteTarget({ type: 'all-expenses' });
+                }
+              }}
+              className="px-4 py-2 border border-red-200 hover:bg-red-50 text-red-650 hover:text-red-700 font-bold rounded-xl text-xs transition-all flex items-center gap-1 shadow-sm"
+            >
+              <Trash2 size={13} />
+              Hapus Semua Data
+            </button>
+          )}
+
+          <button
+            onClick={() => {
+              if (activeTab === 'orders') {
+                setEditingOrder(null);
+                setShowOrderModal(true);
+              } else {
+                setEditingExpense(null);
+                setShowExpenseModal(true);
+              }
+            }}
+            className="px-4 py-2 bg-[#C5A059] text-white font-bold rounded-xl text-xs hover:bg-[#b08b47] transition-all flex items-center gap-1 shadow-sm"
+          >
+            <Plus size={13} />
+            {activeTab === 'orders' ? 'Tambah Pesanan Baru' : 'Tambah Pengeluaran Baru'}
+          </button>
+        </div>
       </div>
 
       {/* Main Tab Listings */}
@@ -286,10 +366,9 @@ export default function BusinessPage() {
           ))}
         </div>
       ) : activeTab === 'orders' ? (
-        // List Orders
         orders.length === 0 ? (
           <div className="card p-12 text-center bg-white border border-stone-100 rounded-2xl shadow-sm text-stone-400 font-bold text-xs">
-            Belum ada data pesanan masuk.
+            Belum ada data pesanan masuk untuk tanggal ini.
           </div>
         ) : (
           <div className="card bg-white border border-stone-100 rounded-2xl shadow-sm divide-y divide-stone-100 overflow-hidden">
@@ -317,7 +396,7 @@ export default function BusinessPage() {
 
                 <div className="flex items-center gap-4 text-right">
                   <div>
-                    <p className="font-extrabold text-stone-950 text-xs sm:text-sm">{formatCurrency(o.price)}</p>
+                    <p className="font-extrabold text-stone-955 text-xs sm:text-sm">{formatCurrency(o.price)}</p>
                     <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase mt-1 inline-block ${
                       o.paymentStatus === 'LUNAS' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'
                     }`}>
@@ -326,6 +405,22 @@ export default function BusinessPage() {
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    {/* Mark as paid button for unpaid transactions */}
+                    {o.paymentStatus === 'BELUM_LUNAS' && (
+                      <button
+                        onClick={() => {
+                          updateOrderMutation.mutate({
+                            id: o.id,
+                            data: { ...o, paymentStatus: 'LUNAS' }
+                          });
+                        }}
+                        title="Tandai Lunas"
+                        className="p-2 hover:bg-emerald-50 border border-stone-100 hover:border-emerald-200 rounded-lg text-emerald-600 transition-colors flex items-center justify-center"
+                      >
+                        <CheckCircle2 size={12} />
+                      </button>
+                    )}
+
                     <button
                       onClick={() => {
                         setEditingOrder(o);
@@ -337,11 +432,13 @@ export default function BusinessPage() {
                     </button>
                     <button
                       onClick={() => {
-                        if (confirm('Hapus pesanan ini?')) {
-                          deleteOrderMutation.mutate(o.id);
-                        }
+                        setDeleteTarget({
+                          type: 'single-order',
+                          id: o.id,
+                          name: o.productName
+                        });
                       }}
-                      className="p-2 hover:bg-red-55/10 border border-stone-100 hover:border-red-100/50 rounded-lg text-stone-400 hover:text-red-500 transition-colors"
+                      className="p-2 hover:bg-red-50/10 border border-stone-100 hover:border-red-100/50 rounded-lg text-stone-400 hover:text-red-500 transition-colors"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -352,10 +449,9 @@ export default function BusinessPage() {
           </div>
         )
       ) : (
-        // List Expenses
         expenses.length === 0 ? (
           <div className="card p-12 text-center bg-white border border-stone-100 rounded-2xl shadow-sm text-stone-400 font-bold text-xs">
-            Belum ada data pengeluaran usaha.
+            Belum ada data pengeluaran usaha untuk tanggal ini.
           </div>
         ) : (
           <div className="card bg-white border border-stone-100 rounded-2xl shadow-sm divide-y divide-stone-100 overflow-hidden">
@@ -393,9 +489,11 @@ export default function BusinessPage() {
                     </button>
                     <button
                       onClick={() => {
-                        if (confirm('Hapus pengeluaran ini?')) {
-                          deleteExpenseMutation.mutate(e.id);
-                        }
+                        setDeleteTarget({
+                          type: 'single-expense',
+                          id: e.id,
+                          name: `${e.category} (${formatCurrency(e.amount)})`
+                        });
                       }}
                       className="p-2 hover:bg-red-50/10 border border-stone-100 hover:border-red-100/50 rounded-lg text-stone-400 hover:text-red-500 transition-colors"
                     >
@@ -443,18 +541,84 @@ export default function BusinessPage() {
         )}
       </AnimatePresence>
 
+      {/* 7. Premium Custom Delete Confirmation Modal */}
+      <AnimatePresence>
+        {deleteTarget && (
+          <DeleteConfirmModal
+            target={deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onConfirm={handleConfirmDelete}
+          />
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }
 
+// Custom animated modal component for deletion
+const DeleteConfirmModal = ({ 
+  target, 
+  onClose, 
+  onConfirm 
+}: { 
+  target: { type: string; name?: string }; 
+  onClose: () => void; 
+  onConfirm: () => void; 
+}) => {
+  const isAll = target.type.startsWith('all');
+  const typeText = target.type.includes('order') ? 'pesanan' : 'pengeluaran';
+
+  return (
+    <div className="modal-overlay z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={onClose}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 15 }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl relative border border-stone-100 text-center"
+      >
+        <div className="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mb-4">
+          <AlertTriangle size={28} />
+        </div>
+
+        <h3 className="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">
+          {isAll ? `Konfirmasi Hapus Semua ${typeText.toUpperCase()}` : 'Hapus Item Catatan'}
+        </h3>
+        
+        <p className="text-xs text-stone-450 font-semibold mt-2.5 px-2 leading-relaxed">
+          {isAll 
+            ? `Apakah Anda yakin ingin menghapus seluruh data ${typeText} usaha Anda secara permanen? Data yang telah dihapus tidak dapat dipulihkan kembali.`
+            : `Apakah Anda benar-benar yakin ingin menghapus item "${target.name || ''}" dari catatan keuangan usaha Anda?`
+          }
+        </p>
+
+        <div className="grid grid-cols-2 gap-3 mt-6">
+          <button
+            onClick={onClose}
+            className="py-2.5 border border-stone-200 hover:bg-stone-50 text-stone-550 rounded-xl text-xs font-bold transition-all"
+          >
+            Batalkan
+          </button>
+          <button
+            onClick={onConfirm}
+            className="py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-650 hover:to-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md"
+          >
+            Ya, Hapus Data
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
 // Order Form Modal Component with dynamic formatting input
 const OrderModal = ({ order, onClose, onSave }: { order?: any; onClose: () => void; onSave: (data: any) => void }) => {
   const [productName, setProductName] = useState(order?.productName || '');
-  const [rawPrice, setRawPrice] = useState(order?.price ? order.price.toString() : '');
   const [formattedPrice, setFormattedPrice] = useState(order?.price ? formatNumberWithDots(order.price.toString()) : '');
   
   const [clientName, setClientName] = useState(order?.clientName || '');
-  const [purchaseDate, setPurchaseDate] = useState(order?.purchaseDate ? order.purchaseDate.split('T')[0] : new Date().toISOString().split('T')[0]);
+  const [purchaseDate, setPurchaseDate] = useState(order?.purchaseDate ? order.purchaseDate.split('T')[0] : new Date().toLocaleDateString('sv-SE'));
   const [paymentStatus, setPaymentStatus] = useState<'LUNAS' | 'BELUM_LUNAS'>(order?.paymentStatus || 'LUNAS');
   const [notes, setNotes] = useState(order?.notes || '');
   const [orderType, setOrderType] = useState<'ONLINE' | 'OFFLINE'>(order?.orderType || 'ONLINE');
@@ -462,7 +626,6 @@ const OrderModal = ({ order, onClose, onSave }: { order?: any; onClose: () => vo
 
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawVal = e.target.value.replace(/\D/g, '');
-    setRawPrice(rawVal);
     setFormattedPrice(formatNumberWithDots(rawVal));
   };
 
@@ -620,7 +783,7 @@ const OrderModal = ({ order, onClose, onSave }: { order?: any; onClose: () => vo
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-stone-200 text-stone-550 rounded-xl text-xs font-bold hover:bg-stone-50"
+              className="px-4 py-2 border border-stone-200 text-stone-555 rounded-xl text-xs font-bold hover:bg-stone-50"
             >
               Batal
             </button>
@@ -641,7 +804,7 @@ const OrderModal = ({ order, onClose, onSave }: { order?: any; onClose: () => vo
 const ExpenseModal = ({ expense, onClose, onSave }: { expense?: any; onClose: () => void; onSave: (data: any) => void }) => {
   const [category, setCategory] = useState(expense?.category || 'Bahan Baku');
   const [formattedAmount, setFormattedAmount] = useState(expense?.amount ? formatNumberWithDots(expense.amount.toString()) : '');
-  const [expenseDate, setExpenseDate] = useState(expense?.expenseDate ? expense.expenseDate.split('T')[0] : new Date().toISOString().split('T')[0]);
+  const [expenseDate, setExpenseDate] = useState(expense?.expenseDate ? expense.expenseDate.split('T')[0] : new Date().toLocaleDateString('sv-SE'));
   const [notes, setNotes] = useState(expense?.notes || '');
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -737,7 +900,7 @@ const ExpenseModal = ({ expense, onClose, onSave }: { expense?: any; onClose: ()
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-stone-200 text-stone-550 rounded-xl text-xs font-bold hover:bg-stone-50"
+              className="px-4 py-2 border border-stone-200 text-stone-555 rounded-xl text-xs font-bold hover:bg-stone-50"
             >
               Batal
             </button>

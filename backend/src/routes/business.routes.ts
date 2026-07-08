@@ -9,7 +9,9 @@ import {
   updateExpense,
   deleteExpense,
   exportBusinessPDF,
-  exportBusinessExcel
+  exportBusinessExcel,
+  deleteAllOrders,
+  deleteAllExpenses
 } from '../controllers/business.controller';
 
 const router = Router();
@@ -22,11 +24,13 @@ router.get('/', getBusinessData);
 // Orders CRUD
 router.post('/orders', createOrder);
 router.put('/orders/:id', updateOrder);
+router.delete('/orders-all', deleteAllOrders);
 router.delete('/orders/:id', deleteOrder);
 
 // Expenses CRUD
 router.post('/expenses', createExpense);
 router.put('/expenses/:id', updateExpense);
+router.delete('/expenses-all', deleteAllExpenses);
 router.delete('/expenses/:id', deleteExpense);
 
 // Exports
