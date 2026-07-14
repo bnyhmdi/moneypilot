@@ -78,10 +78,10 @@ export const calculateETA = (currentAmount: number, targetAmount: number, monthl
 // Get health score label and color
 export const getHealthScore = (score: number): { label: string; color: string; bgColor: string } => {
   if (score === 0) return { label: 'Belum Ada Data', color: '#78716C', bgColor: '#F5F5F4' };
-  if (score >= 80) return { label: 'Sangat Baik', color: '#10B981', bgColor: '#D1FAE5' };
-  if (score >= 60) return { label: 'Baik', color: '#2563EB', bgColor: '#DBEAFE' };
-  if (score >= 40) return { label: 'Cukup', color: '#F59E0B', bgColor: '#FEF3C7' };
-  return { label: 'Perlu Perhatian', color: '#EF4444', bgColor: '#FEE2E2' };
+  if (score >= 90) return { label: 'Sangat Baik', color: '#10B981', bgColor: '#D1FAE5' };
+  if (score >= 60) return { label: 'Baik', color: '#3B82F6', bgColor: '#DBEAFE' };
+  if (score >= 30) return { label: 'Perlu Diperhatikan', color: '#F59E0B', bgColor: '#FEF3C7' };
+  return { label: 'Tidak Baik', color: '#EF4444', bgColor: '#FEE2E2' };
 };
 
 // Get category icon color

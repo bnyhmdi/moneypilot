@@ -150,7 +150,7 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
     const totalExpense = Number(expenseResult._sum.amount) || 0;
     const netBalance = totalIncome - totalExpense;
 
-    // Calculate Financial Health Score (0-100)
+    // Calculate Financial Health Score (0-100) based on Expense-to-Income Ratio
     let healthScore = 50;
     const debtTotal = Number(totalDebts._sum.amount) || 0;
     const investTotal = Number(totalInvestments._sum.currentValue) || 0;
@@ -159,15 +159,34 @@ export const getDashboardSummary = async (req: AuthRequest, res: Response, next:
       healthScore = 0;
     } else {
       if (totalIncome > 0) {
-        const savingsRate = ((totalIncome - totalExpense) / totalIncome) * 100;
-        if (savingsRate >= 20) healthScore += 20;
-        else if (savingsRate >= 10) healthScore += 10;
-        else if (savingsRate < 0) healthScore -= 20;
+        const ratio = totalExpense / totalIncome;
+        if (ratio <= 0) {
+          healthScore = 100;
+        } else if (ratio <= 0.25) {
+          // 0% expense -> 100; 25% expense -> 80
+          healthScore = 100 - (ratio / 0.25) * 20;
+        } else if (ratio <= 0.70) {
+          // 25% expense -> 80; 70% expense -> 50
+          const t = (ratio - 0.25) / (0.70 - 0.25);
+          healthScore = 80 - t * 30;
+        } else if (ratio <= 0.89) {
+          // 70% expense -> 50; 89% expense -> 20
+          const t = (ratio - 0.70) / (0.89 - 0.70);
+          healthScore = 50 - t * 30;
+        } else {
+          // 89% expense -> 20; >=100% expense -> 0
+          if (ratio >= 1.0) {
+            healthScore = 0;
+          } else {
+            const t = (ratio - 0.89) / (1.0 - 0.89);
+            healthScore = 20 - t * 20;
+          }
+        }
+      } else {
+        // If there is no income, but there is expenses, score is 0
+        healthScore = totalExpense > 0 ? 0 : 50;
       }
-      if (investTotal > 0) healthScore += 15;
-      if (debtTotal === 0) healthScore += 15;
-      else if (debtTotal < totalIncome * 3) healthScore += 5;
-      healthScore = Math.max(0, Math.min(100, healthScore));
+      healthScore = Math.max(0, Math.min(100, Math.round(healthScore)));
     }
 
     res.json({
