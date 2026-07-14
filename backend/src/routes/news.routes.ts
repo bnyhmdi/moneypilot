@@ -137,7 +137,7 @@ router.get('/ticker', async (req, res, next) => {
             signal: AbortSignal.timeout(4000)
           });
           if (response.ok) {
-            const json = await response.json();
+            const json = await response.json() as any;
             const result = json.chart?.result?.[0];
             if (result && result.meta) {
               rawData[symbol] = result.meta;
@@ -207,7 +207,7 @@ router.get('/chart', async (req, res, next) => {
       throw new Error(`Yahoo Finance API responded with status ${response.status}`);
     }
 
-    const json = await response.json();
+    const json = await response.json() as any;
     const result = json.chart?.result?.[0];
     if (!result) {
       return res.json({ success: true, data: [] });
