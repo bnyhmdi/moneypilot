@@ -14,14 +14,12 @@ export const errorHandler = (
   const statusCode = err.statusCode || 500;
   const message = err.message || 'Internal server error';
 
-  if (process.env.NODE_ENV === 'development') {
-    console.error('Error:', err);
-  }
+  console.error('[API Error]:', err);
 
   res.status(statusCode).json({
     success: false,
     message,
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
+    ...(process.env.NODE_ENV !== 'production' && { stack: err.stack }),
   });
 };
 
