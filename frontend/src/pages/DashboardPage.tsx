@@ -137,48 +137,49 @@ export default function DashboardPage() {
   });
 
   const summary = data?.summary;
-  const healthInfo = summary ? getHealthScore(summary.healthScore) : null;
+  const healthScore = summary?.healthScore ?? 50;
+  const healthInfo = getHealthScore(healthScore);
 
   const economyNews = newsItems.slice(0, 4);
 
-  const statCards = summary ? [
+  const statCards = [
     {
       label: 'Pemasukan Bulan Ini',
-      value: formatCurrency(summary.totalIncome),
+      value: formatCurrency(summary?.totalIncome || 0),
       icon: TrendingUp,
       color: '#10B981',
     },
     {
       label: 'Pengeluaran Bulan Ini',
-      value: formatCurrency(summary.totalExpense),
+      value: formatCurrency(summary?.totalExpense || 0),
       icon: TrendingDown,
       color: '#EF4444',
     },
     {
       label: 'Total Tabungan',
-      value: formatCurrency(summary.totalSavings),
+      value: formatCurrency(summary?.totalSavings || 0),
       icon: PiggyBank,
       color: '#8B5CF6',
     },
     {
       label: 'Total Investasi',
-      value: formatCurrency(summary.totalInvestments),
+      value: formatCurrency(summary?.totalInvestments || 0),
       icon: BarChart3,
       color: '#F59E0B',
     },
     {
       label: 'Total Hutang',
-      value: formatCurrency(summary.totalDebts),
+      value: formatCurrency(summary?.totalDebts || 0),
       icon: CreditCard,
       color: '#EF4444',
     },
     {
       label: 'Total Piutang',
-      value: formatCurrency(summary.totalReceivables),
+      value: formatCurrency(summary?.totalReceivables || 0),
       icon: Users,
       color: '#06B6D4',
     },
-  ] : [];
+  ];
 
   const cashFlowData = (data?.cashFlowData || []).map(d => ({
     ...d,
@@ -282,7 +283,7 @@ export default function DashboardPage() {
           className="card p-5 flex flex-col justify-between"
         >
           <h3 className="font-semibold text-gray-900 mb-2">Financial Health</h3>
-          {isLoading || !summary ? (
+          {isLoading ? (
             <div className="skeleton h-full min-h-[220px] rounded-xl" />
           ) : (
             <div className="flex flex-col items-center justify-center flex-1 py-4">
@@ -291,25 +292,25 @@ export default function DashboardPage() {
                   <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" strokeWidth="9" />
                   <circle
                     cx="60" cy="60" r="50" fill="none"
-                    stroke={healthInfo?.color}
+                    stroke={healthInfo.color}
                     strokeWidth="9"
                     strokeLinecap="round"
-                    strokeDasharray={`${(summary.healthScore / 100) * 314} 314`}
+                    strokeDasharray={`${(healthScore / 100) * 314} 314`}
                     style={{ transition: 'stroke-dasharray 1s ease' }}
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-4xl font-extrabold tracking-tight" style={{ color: healthInfo?.color }}>
-                    {summary.healthScore}
+                  <span className="text-4xl font-extrabold tracking-tight" style={{ color: healthInfo.color }}>
+                    {healthScore}
                   </span>
                   <span className="text-[10px] uppercase font-semibold text-gray-400 mt-0.5">Skor Kesehatan</span>
                 </div>
               </div>
               <span
                 className="text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-stone-200/50 mt-1"
-                style={{ color: healthInfo?.color, background: healthInfo?.bgColor }}
+                style={{ color: healthInfo.color, background: healthInfo.bgColor }}
               >
-                {healthInfo?.label}
+                {healthInfo.label}
               </span>
             </div>
           )}
