@@ -20,7 +20,6 @@ const navItems = [
   { path: '/debts', label: 'Hutang & Piutang', icon: CreditCard },
   { path: '/investments', label: 'Investasi', icon: TrendingUp },
   { path: '/calendar', label: 'Kalender', icon: Calendar },
-  { path: '/analytics', label: 'Analisis', icon: BarChart3 },
   { path: '/reports', label: 'Laporan', icon: FileText },
 ];
 

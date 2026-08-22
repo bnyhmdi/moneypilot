@@ -174,15 +174,3 @@ export interface ApiResponse<T = unknown> {
   message?: string;
   data?: T;
 }
-
-// Expense
-export interface Expense {
-  id: string;
-  userId: string;
-  category: string;
-  amount: number;
-  note?: string;
-  expenseDate: string;
-  createdAt: string;
-  updatedAt: string;
-}

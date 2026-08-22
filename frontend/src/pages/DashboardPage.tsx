@@ -139,10 +139,7 @@ export default function DashboardPage() {
   const summary = data?.summary;
   const healthInfo = summary ? getHealthScore(summary.healthScore) : null;
 
-  const cryptoNews = newsItems.filter(item => item.category === 'crypto').slice(0, 3);
-  const stockNews = newsItems.filter(item => item.category === 'saham').slice(0, 3);
-  const goldNews = newsItems.filter(item => item.category === 'gold').slice(0, 3);
-  const economyNews = newsItems.filter(item => item.category === 'pasar').slice(0, 3);
+  const economyNews = newsItems.slice(0, 4);
 
   const statCards = summary ? [
     {
@@ -226,8 +223,8 @@ export default function DashboardPage() {
               <h3 className="font-semibold text-gray-900">Arus Kas</h3>
               <p className="text-xs text-gray-400 mt-0.5">Pemasukan vs Pengeluaran 6 bulan terakhir</p>
             </div>
-            <Link to="/analytics" className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1 font-medium">
-              Lihat semua <ChevronRight size={12} />
+            <Link to="/transactions" className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1 font-medium">
+              Transaksi <ChevronRight size={12} />
             </Link>
           </div>
           {isLoading ? (
@@ -375,140 +372,52 @@ export default function DashboardPage() {
 
       {/* Financial News Sections at the Bottom */}
       {isLoadingNews ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="card p-5 space-y-4">
-              <div className="skeleton h-5 w-32 mb-2 animate-pulse" />
-              {[...Array(3)].map((_, j) => (
-                <div key={j} className="flex gap-2.5 items-center">
-                  <div className="skeleton w-12 h-12 rounded-xl flex-shrink-0 animate-pulse" />
-                  <div className="space-y-1.5 flex-1">
-                    <div className="skeleton h-3 w-full animate-pulse" />
-                    <div className="skeleton h-2 w-16 animate-pulse" />
-                  </div>
+        <div className="card p-5 space-y-4">
+          <div className="skeleton h-5 w-48 mb-2 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[...Array(4)].map((_, j) => (
+              <div key={j} className="flex gap-2.5 items-center">
+                <div className="skeleton w-12 h-12 rounded-xl flex-shrink-0 animate-pulse" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="skeleton h-3 w-full animate-pulse" />
+                  <div className="skeleton h-2 w-16 animate-pulse" />
                 </div>
-              ))}
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Card 1: Qrypto */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.42 }}
-            className="card p-5 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
-                    <Coins size={16} />
-                  </div>
-                  <h3 className="font-bold text-sm text-gray-900">Berita Qrypto Terkini</h3>
-                </div>
-                <Link to="/news" className="text-[10px] text-blue-600 hover:text-blue-700 font-bold uppercase tracking-wider">
-                  Selengkapnya
-                </Link>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.42 }}
+          className="card p-5"
+        >
+          <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                <Newspaper size={16} />
               </div>
-              <div className="space-y-3">
-                {cryptoNews.length === 0 ? (
-                  <p className="text-[11px] text-stone-400 font-semibold italic">Tidak ada berita Qrypto terbaru</p>
-                ) : (
-                  cryptoNews.map((item, idx) => <CompactNewsCard key={idx} item={item} />)
-                )}
+              <div>
+                <h3 className="font-bold text-sm text-gray-900">Berita Ekonomi Indonesia</h3>
+                <p className="text-[10px] text-stone-400 font-semibold">Update berita finansial dan ekonomi nasional</p>
               </div>
             </div>
-          </motion.div>
+            <Link to="/news" className="text-xs text-amber-600 hover:text-amber-700 font-bold flex items-center gap-1">
+              Semua Berita <ChevronRight size={14} />
+            </Link>
+          </div>
 
-          {/* Card 2: Saham & Bursa */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.44 }}
-            className="card p-5 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
-                    <TrendingUp size={16} />
-                  </div>
-                  <h3 className="font-bold text-sm text-gray-900">Berita Saham & Bursa</h3>
-                </div>
-                <Link to="/news" className="text-[10px] text-blue-600 hover:text-blue-700 font-bold uppercase tracking-wider">
-                  Selengkapnya
-                </Link>
-              </div>
-              <div className="space-y-3">
-                {stockNews.length === 0 ? (
-                  <p className="text-[11px] text-stone-400 font-semibold italic">Tidak ada berita Saham terbaru</p>
-                ) : (
-                  stockNews.map((item, idx) => <CompactNewsCard key={idx} item={item} />)
-                )}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card 3: Ekonomi Indonesia */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.46 }}
-            className="card p-5 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-stone-100 text-stone-600 flex items-center justify-center flex-shrink-0">
-                    <Newspaper size={16} />
-                  </div>
-                  <h3 className="font-bold text-sm text-gray-900">Ekonomi Indonesia</h3>
-                </div>
-                <Link to="/news" className="text-[10px] text-blue-600 hover:text-blue-700 font-bold uppercase tracking-wider">
-                  Selengkapnya
-                </Link>
-              </div>
-              <div className="space-y-3">
-                {economyNews.length === 0 ? (
-                  <p className="text-[11px] text-stone-400 font-semibold italic">Tidak ada berita Ekonomi terbaru</p>
-                ) : (
-                  economyNews.map((item, idx) => <CompactNewsCard key={idx} item={item} />)
-                )}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card 4: Emas & Komoditas */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.48 }}
-            className="card p-5 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-                    <Sparkles size={16} />
-                  </div>
-                  <h3 className="font-bold text-sm text-gray-900">Emas & Komoditas</h3>
-                </div>
-                <Link to="/news" className="text-[10px] text-blue-600 hover:text-blue-700 font-bold uppercase tracking-wider">
-                  Selengkapnya
-                </Link>
-              </div>
-              <div className="space-y-3">
-                {goldNews.length === 0 ? (
-                  <p className="text-[11px] text-stone-400 font-semibold italic">Tidak ada berita Emas terbaru</p>
-                ) : (
-                  goldNews.map((item, idx) => <CompactNewsCard key={idx} item={item} />)
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {economyNews.length === 0 ? (
+              <p className="text-[11px] text-stone-400 font-semibold italic col-span-2 py-4 text-center">
+                Tidak ada berita ekonomi terbaru
+              </p>
+            ) : (
+              economyNews.map((item, idx) => <CompactNewsCard key={idx} item={item} />)
+            )}
+          </div>
+        </motion.div>
       )}
 
     </div>

@@ -19,7 +19,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/debts': 'Hutang & Piutang',
   '/investments': 'Investasi',
   '/calendar': 'Kalender Keuangan',
-  '/analytics': 'Analisis',
   '/reports': 'Laporan',
   '/settings': 'Pengaturan',
 };

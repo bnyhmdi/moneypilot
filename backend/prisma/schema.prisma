@@ -36,9 +36,6 @@ model User {
   refreshTokens  RefreshToken[]
   passwordResets PasswordReset[]
   otpCodes       OtpCode[]
-  expenses       Expense[]
-  businessOrders   BusinessOrder[]
-  businessExpenses BusinessExpense[]
 
   @@map("users")
 }
@@ -241,58 +238,5 @@ model OtpCode {
 
   @@index([userId, expiresAt])
   @@map("otp_codes")
-}
-
-model Expense {
-  id              String   @id @default(uuid())
-  userId          String   @map("user_id")
-  category        String
-  amount          Float
-  note            String?
-  expenseDate     DateTime @map("expense_date")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, expenseDate])
-  @@index([userId, createdAt])
-  @@map("expenses")
-}
-
-model BusinessOrder {
-  id            String   @id @default(uuid())
-  userId        String   @map("user_id")
-  productName   String   @map("product_name")
-  price         Float
-  clientName    String   @map("client_name")
-  purchaseDate  DateTime @map("purchase_date")
-  paymentStatus String   @map("payment_status") // LUNAS, BELUM_LUNAS
-  notes         String?
-  orderType     String   @map("order_type")     // ONLINE, OFFLINE
-  paymentMethod String   @map("payment_method") // CASH, TRANSFER
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("business_orders")
-}
-
-model BusinessExpense {
-  id          String   @id @default(uuid())
-  userId      String   @map("user_id")
-  category    String
-  amount      Float
-  expenseDate DateTime @map("expense_date")
-  notes       String?
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("business_expenses")
 }
 

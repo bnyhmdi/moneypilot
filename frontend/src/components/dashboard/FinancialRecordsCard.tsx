@@ -62,14 +62,11 @@ export const FinancialRecordsCard = () => {
   const startDate = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-01`;
   const endDate = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${new Date(selectedYear, selectedMonth, 0).getDate()}`;
 
-  // Fetch dari model Transaction dan model Expense sekaligus, gabungkan datanya (menjawab request user)
-  const { data: combinedData, isLoading } = useQuery({
+  // Fetch data transaksi keuangan berdasarkan rentang tanggal
+  const { data: combinedData, isLoading } = useQuery<{ id: string; type: 'income' | 'expense'; category: string; amount: number; date: string }[]>({
     queryKey: ['financial-records-combined', { startDate, endDate }],
     queryFn: async () => {
-      const [txRes, expRes] = await Promise.all([
-        api.get(`/transactions?limit=1000&startDate=${startDate}&endDate=${endDate}`),
-        api.get(`/expenses?limit=1000&startDate=${startDate}&endDate=${endDate}`)
-      ]);
+      const txRes = await api.get(`/transactions?limit=1000&startDate=${startDate}&endDate=${endDate}`);
 
       const txs = (txRes.data.data.transactions || []).map((t: any) => ({
         id: t.id,
@@ -79,15 +76,7 @@ export const FinancialRecordsCard = () => {
         date: t.transactionDate
       }));
 
-      const exps = (expRes.data.data.expenses || []).map((e: any) => ({
-        id: e.id,
-        type: 'expense' as const,
-        category: e.category,
-        amount: Number(e.amount),
-        date: e.expenseDate
-      }));
-
-      return [...txs, ...exps];
+      return txs;
     },
   });
 

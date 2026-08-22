@@ -39,20 +39,17 @@ export const BottomNavbar = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Primary Dock Items (5 tabs)
+  // Primary Dock Items
   const primaryItems = [
     { path: '/dashboard', label: 'Beranda', icon: LayoutDashboard },
     { path: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
     { path: '/savings', label: 'Tabungan', icon: Target },
-    { path: '/expenses', label: 'Pengeluaran', icon: TrendingDown },
     { path: '/news', label: 'Berita', icon: Newspaper },
   ];
 
   // Secondary Menu Items (opened via "Lainnya")
   const secondaryItems = [
-    { path: '/analytics', label: 'Analisis', icon: BarChart3 },
     { path: '/debts', label: 'Hutang', icon: CreditCard },
-    { path: '/business', label: 'Usaha', icon: Store },
     { path: '/investments', label: 'Investasi', icon: TrendingUp },
     { path: '/calendar', label: 'Kalender', icon: Calendar },
     { path: '/reports', label: 'Laporan', icon: FileText },

@@ -16,12 +16,9 @@ import receivableRoutes from './routes/receivable.routes';
 import investmentRoutes from './routes/investment.routes';
 import notificationRoutes from './routes/notification.routes';
 import dashboardRoutes from './routes/dashboard.routes';
-import analyticsRoutes from './routes/analytics.routes';
 // import aiRoutes from './routes/ai.routes';
 import reportRoutes from './routes/report.routes';
-import expenseRoutes from './routes/expense.routes';
 import newsRoutes from './routes/news.routes';
-import businessRoutes from './routes/business.routes';
 import { errorHandler } from './middleware/error.middleware';
 import { startDatabaseMaintenanceSchedule } from './utils/dbOptimizer';
 
@@ -87,12 +84,9 @@ app.use('/api/receivables', receivableRoutes);
 app.use('/api/investments', investmentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/analytics', analyticsRoutes);
 // app.use('/api/ai', aiRoutes);
 app.use('/api/reports', reportRoutes);
-app.use('/api/expenses', expenseRoutes);
 app.use('/api/news', newsRoutes);
-app.use('/api/business', businessRoutes);
 
 // 404 handler
 app.use((_req, res) => {

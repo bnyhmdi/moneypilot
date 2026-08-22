@@ -18,13 +18,10 @@ const SavingsPage = lazy(() => import('./pages/SavingsPage'));
 const DebtsPage = lazy(() => import('./pages/DebtsPage'));
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
-const BusinessPage = lazy(() => import('./pages/BusinessPage'));
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuthStore();
@@ -82,13 +79,10 @@ export default function App() {
               <Route path="debts" element={<DebtsPage />} />
               <Route path="investments" element={<InvestmentsPage />} />
               <Route path="calendar" element={<CalendarPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />
-              <Route path="expenses" element={<ExpensesPage />} />
               <Route path="help" element={<HelpPage />} />
               <Route path="news" element={<NewsPage />} />
-              <Route path="business" element={<BusinessPage />} />
             </Route>
 
             {/* Fallback */}
