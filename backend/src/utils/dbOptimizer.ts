@@ -2,14 +2,8 @@ import { prisma } from '../config/prisma';
 
 export const optimizeDatabase = async () => {
   try {
-    console.log('🧹 [DB Maintenance] Memulai optimasi database...');
+    console.log('🧹 [DB Maintenance] Memulai pembersihan token & OTP kedaluwarsa...');
 
-    // 1. Jalankan PRAGMA SQLite untuk performa & hemat ruang
-    console.log('⚡ [DB Maintenance] Menyetel PRAGMA SQLite (WAL & Auto-Vacuum)...');
-    await prisma.$executeRawUnsafe('PRAGMA journal_mode=WAL;');
-    await prisma.$executeRawUnsafe('PRAGMA auto_vacuum=INCREMENTAL;');
-
-    // 2. Pembersihan Token & OTP yang sudah kedaluwarsa (Expired)
     const now = new Date();
     
     const deletedTokens = await prisma.refreshToken.deleteMany({
@@ -24,16 +18,11 @@ export const optimizeDatabase = async () => {
       },
     });
 
-    console.log(`🗑️ [DB Maintenance] Menghapus ${deletedTokens.count} refresh token kedaluwarsa.`);
-    console.log(`🗑️ [DB Maintenance] Menghapus ${deletedOtps.count} kode OTP kedaluwarsa.`);
-
-    // 3. Lakukan VACUUM untuk mengembalikan ruang kosong ke disk sistem file
-    console.log('📦 [DB Maintenance] Menjalankan SQLite VACUUM (Pemampatan Ukuran File)...');
-    await prisma.$executeRawUnsafe('VACUUM;');
-
-    console.log('✅ [DB Maintenance] Database berhasil dioptimalkan dan ruang kosong dibebaskan!\n');
+    if (deletedTokens.count > 0 || deletedOtps.count > 0) {
+      console.log(`🗑️ [DB Maintenance] Dihapus: ${deletedTokens.count} refresh token & ${deletedOtps.count} kode OTP kedaluwarsa.`);
+    }
   } catch (err) {
-    console.error('❌ [DB Maintenance] Gagal melakukan optimasi database:', err);
+    console.error('❌ [DB Maintenance] Gagal melakukan pembersihan berkala:', err);
   }
 };
 
