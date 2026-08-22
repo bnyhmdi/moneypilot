@@ -69,24 +69,26 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // Health check
-app.get('/api/health', (_req, res) => {
+app.get(['/health', '/api/health'], (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString(), version: '1.0.0' });
 });
 
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/transactions', transactionRoutes);
-// app.use('/api/budgets', budgetRoutes);
-app.use('/api/savings-goals', savingsGoalRoutes);
-app.use('/api/debts', debtRoutes);
-app.use('/api/receivables', receivableRoutes);
-// app.use('/api/subscriptions', subscriptionRoutes);
-app.use('/api/investments', investmentRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-// app.use('/api/ai', aiRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/news', newsRoutes);
+// Create unified API router
+const apiRouter = express.Router();
+apiRouter.use('/auth', authRoutes);
+apiRouter.use('/transactions', transactionRoutes);
+apiRouter.use('/savings-goals', savingsGoalRoutes);
+apiRouter.use('/debts', debtRoutes);
+apiRouter.use('/receivables', receivableRoutes);
+apiRouter.use('/investments', investmentRoutes);
+apiRouter.use('/notifications', notificationRoutes);
+apiRouter.use('/dashboard', dashboardRoutes);
+apiRouter.use('/reports', reportRoutes);
+apiRouter.use('/news', newsRoutes);
+
+// Mount under both /api and / to handle all routing environments
+app.use('/api', apiRouter);
+app.use('/', apiRouter);
 
 // 404 handler
 app.use((_req, res) => {
@@ -96,13 +98,14 @@ app.use((_req, res) => {
 // Error handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`\n🚀 MoneyPilot API berjalan di http://localhost:${PORT}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🔗 Client URL: ${process.env.CLIENT_URL || 'http://localhost:5173'}\n`);
-  
-  // Jalankan schedule pembersihan & pemampatan ukuran database SQLite
-  startDatabaseMaintenanceSchedule();
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`\n🚀 MoneyPilot API berjalan di http://localhost:${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🔗 Client URL: ${process.env.CLIENT_URL || 'http://localhost:5173'}\n`);
+    
+    startDatabaseMaintenanceSchedule();
+  });
+}
 
 export default app;
