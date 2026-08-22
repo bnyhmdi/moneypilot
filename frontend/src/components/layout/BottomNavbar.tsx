@@ -20,8 +20,8 @@ export const BottomNavbar = () => {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const logoutMutation = useMutation({
-    mutationFn: () => api.post('/auth/logout'),
-    onSuccess: () => {
+    mutationFn: () => api.post('/auth/logout').catch(() => {}),
+    onSettled: () => {
       logout();
       navigate('/login');
       toast.success('Berhasil logout');

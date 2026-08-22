@@ -29,8 +29,8 @@ export const Sidebar = () => {
   const navigate = useNavigate();
 
   const logoutMutation = useMutation({
-    mutationFn: () => api.post('/auth/logout'),
-    onSuccess: () => {
+    mutationFn: () => api.post('/auth/logout').catch(() => {}),
+    onSettled: () => {
       logout();
       navigate('/login');
       toast.success('Berhasil logout');
